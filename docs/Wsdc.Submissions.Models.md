@@ -32,6 +32,7 @@ Represents a competitor (individual or couple) in a round
 | Participants | `List<Participant>` | List of participants (dancers) in this competitor entry |
 | Callback | `Nullable<CallbackType>` | Callback status for this competitor (used in preliminary rounds, must be null for finals). Valid values: 'Yes', 'No', 'Alt1', 'Alt2', 'Alt3' |
 | Judges | `List<Judge>` | List of judge scores for this competitor |
+| Rank | `int` | Display order of the competitor on the scoresheet |
 
 ### Division
 
@@ -64,9 +65,11 @@ Represents a dance event with all its details
 
 | Property | Type | Description |
 |----------|------|-------------|
-| EventName | `string` | Name of the event |
-| EventStartDate | `DateTime` | Start date of the event (ISO 8601 format) |
-| EventEndDate | `DateTime` | End date of the event (ISO 8601 format) |
+| Id | `string` | Id of the event |
+| Name | `string` | Name of the event |
+| StartDate | `DateTime` | Start date of the event (ISO 8601 format) |
+| EndDate | `DateTime` | End date of the event (ISO 8601 format) |
+| TimeZone | `string` | Time zone of the event (ISO time zone string) |
 | VenueName | `string` | Name of the venue / hotel where the event takes place. |
 | VenueAddress1 | `string` | Address line 1 of the venue / hotel where the event takes place. |
 | VenueAddress2 | `string` | Address line 2 of the venue / hotel where the event takes place. |
@@ -92,7 +95,7 @@ Represents a judge's score for a competitor
 
 | Property | Type | Description |
 |----------|------|-------------|
-| Id | `string` | WSDC ID of the judge (numeric string for valid IDs, 'NONE' for missing IDs, or empty string) |
+| WsdcId | `string` | WSDC ID of the judge (numeric string for valid IDs, 'NONE' for missing IDs, or empty string) |
 | Name | `string` | Full name of the judge |
 | Score | `string` | Score value - string representing score For non-finals: "10", "4.5", "4.3", "4.2", "0" For finals: positive integer as string (e.g., "1", "2", "3") Validated by FluentValidation based on round type |
 | Violation | `string` | Violation note (typically empty) |
@@ -103,7 +106,7 @@ Represents a participant (dancer) in a competition
 
 | Property | Type | Description |
 |----------|------|-------------|
-| Id | `string` | WSDC ID of the participant (numeric string for valid IDs, 'NONE' for missing IDs, or empty string) |
+| WsdcId | `string` | WSDC ID of the participant (numeric string for valid IDs, 'NONE' for missing IDs, or empty string) |
 | Type | `ParticipantType` | Role of the participant (Leader or Follower) |
 | Name | `string` | Full name of the participant |
 | HasValidWsdcId | `bool` | Helper property to check if participant has a valid WSDC ID |
@@ -125,7 +128,7 @@ Represents a staff member at an event
 
 | Property | Type | Description |
 |----------|------|-------------|
-| Id | `string` | WSDC ID of the staff member (numeric string for valid IDs, 'NONE' for missing IDs, or empty string) |
+| WsdcId | `string` | WSDC ID of the staff member (numeric string for valid IDs, 'NONE' for missing IDs, or empty string) |
 | Type | `StaffType` | Type of staff role |
 | Name | `string` | Full name of the staff member |
 | Email | `string` | Email of the staff member |
@@ -137,7 +140,7 @@ Response returned after successful submission of event results
 
 | Property | Type | Description |
 |----------|------|-------------|
-| SubmittedAt | `DateTime` | Timestamp when the results were submitted |
+| SubmittedAt | `DateTimeOffset` | Timestamp when the results were submitted |
 | Divisions | `List<DivisionSummary>` | Summary information for each division in the submission |
 | TotalLeaders | `int` | Total number of leaders across all divisions (from first round of each) |
 | TotalFollowers | `int` | Total number of followers across all divisions (from first round of each) |
@@ -155,6 +158,7 @@ Callback values for preliminary rounds
 
 | Value | Integer | Description |
 |-------|---------|-------------|
+| Undefined | `0` |  |
 | Yes | `1` |  |
 | No | `2` |  |
 | Alt1 | `3` |  |
@@ -184,6 +188,7 @@ Role of a participant in a competition
 
 | Value | Integer | Description |
 |-------|---------|-------------|
+| Undefined | `0` |  |
 | Leader | `1` |  |
 | Follower | `2` |  |
 
@@ -193,6 +198,7 @@ Type of competition round
 
 | Value | Integer | Description |
 |-------|---------|-------------|
+| Undefined | `0` |  |
 | Prelims | `1` |  |
 | Quarters | `2` |  |
 | Semis | `3` |  |
@@ -204,6 +210,7 @@ Method used to capture scores at an event
 
 | Value | Integer | Description |
 |-------|---------|-------------|
+| Undefined | `0` |  |
 | Digital | `1` |  |
 | Paper | `2` |  |
 
@@ -213,9 +220,9 @@ Type of staff member at an event
 
 | Value | Integer | Description |
 |-------|---------|-------------|
-| EVENT_DIRECTOR | `1` |  |
-| CHIEF_JUDGE_PRIMARY | `2` |  |
-| CHIEF_JUDGE_SECONDARY | `3` |  |
-| RAW_SCORE_JUDGE | `4` |  |
-| SCORE_PERSON | `5` |  |
-
+| Undefined | `0` |  |
+| Director | `1` |  |
+| ChiefJudge | `2` |  |
+| ChiefJudgeSecondary | `3` |  |
+| RawScoreJudge | `4` |  |
+| Scorer | `5` |  |

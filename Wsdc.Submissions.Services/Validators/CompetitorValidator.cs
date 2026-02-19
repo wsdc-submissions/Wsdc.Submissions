@@ -63,8 +63,8 @@ public class CompetitorValidator : AbstractValidator<Competitor>
         if (participants == null || participants.Count == 0) return true;
 
         var validIds = participants
-            .Where(p => !string.IsNullOrEmpty(p.Id))
-            .Select(p => p.Id)
+            .Where(p => !string.IsNullOrEmpty(p.WsdcId))
+            .Select(p => p.WsdcId)
             .ToList();
 
         return validIds.Count == validIds.Distinct().Count();
@@ -77,7 +77,7 @@ public class CompetitorValidator : AbstractValidator<Competitor>
     {
         if (judges == null || judges.Count == 0) return true;
 
-        var judgeIds = judges.Select(j => j.Id).ToList();
+        var judgeIds = judges.Select(j => j.WsdcId).ToList();
         return judgeIds.Count == judgeIds.Distinct().Count();
     }
 }

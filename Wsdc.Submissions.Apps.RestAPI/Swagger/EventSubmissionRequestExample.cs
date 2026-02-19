@@ -27,9 +27,10 @@ public class EventSubmissionRequestExample : IExamplesProvider<EventResultsReque
         {
             Event = new Event
             {
-                EventName = "The Test Event",
-                EventStartDate = new DateTime(2025, 5, 2, 0, 0, 0, DateTimeKind.Utc),
-                EventEndDate = new DateTime(2025, 5, 4, 0, 0, 0, DateTimeKind.Utc),
+                Name = "The Test Event",
+                StartDate = DateTime.Parse("2025/5/4"), // May 2 2025
+                EndDate = DateTime.Parse("2025/5/4"), // May 2 2025
+                TimeZone = "UTC−05:00",
                 VenueName = "The address of the event venue.",
                 VenueAddress1 = "Venue address line 1",
                 VenueAddress2 = "Venue address line 2",
@@ -38,19 +39,19 @@ public class EventSubmissionRequestExample : IExamplesProvider<EventResultsReque
                 VenuePostalCode = "12345",
                 VenueStateOrProvince = "IL",
                 Staff = CreateStaffList(),
-                DivisionsRegistry = new List<Division>
-                {
-                    new Division
+                DivisionsRegistry =
+                [
+                    new()
                     {
                         Type = DivisionType.Novice,
                         TypeSecondary = DivisionType.Undefined,
-                        Rounds = new List<Round>
-                        {
+                        Rounds =
+                        [
                             CreatePrelimRound(),
                             CreateFinalRound()
-                        }
+                        ]
                     }
-                }
+                ]
             }
         };
     }
@@ -61,12 +62,12 @@ public class EventSubmissionRequestExample : IExamplesProvider<EventResultsReque
     /// </summary>
     private static List<Staff> CreateStaffList()
     {
-        return new List<Staff>
-        {
-            new Staff { Id = "", Type = StaffType.SCORE_PERSON, Name = "Staff000" },
-            new Staff { Id = "", Type = StaffType.CHIEF_JUDGE_PRIMARY, Name = "Staff001" },
-            new Staff { Id = "", Type = StaffType.CHIEF_JUDGE_PRIMARY, Name = "Staff002" }
-        };
+        return
+        [
+            new() { WsdcId = "WSDCID001", Type = StaffType.Scorer, Name = "Staff001" },
+            new() { WsdcId = "WSDCID002", Type = StaffType.ChiefJudge, Name = "Staff002" },
+            new() { WsdcId = "WSDCID003", Type = StaffType.ChiefJudge, Name = "Staff003" }
+        ];
     }
     #endregion
 
@@ -175,17 +176,17 @@ public class EventSubmissionRequestExample : IExamplesProvider<EventResultsReque
         return new Competitor
         {
             Callback = callback,
-            Participants = new List<Participant>
-            {
-                new Participant { Id = participantId, Type = type, Name = name }
-            },
-            Judges = new List<Judge>
-            {
-                new Judge { Id = "100", Name = "Judge000", Score = score, Violation = "" },
-                new Judge { Id = "101", Name = "Judge001", Score = score, Violation = "" },
-                new Judge { Id = "102", Name = "Judge002", Score = score, Violation = "" },
-                new Judge { Id = "103", Name = "Judge003", Score = score, Violation = "" }
-            }
+            Participants =
+            [
+                new() { WsdcId = participantId, Type = type, Name = name }
+            ],
+            Judges =
+            [
+                new() { WsdcId = "100", Name = "Judge000", Score = score, Violation = "" },
+                new() { WsdcId = "101", Name = "Judge001", Score = score, Violation = "" },
+                new() { WsdcId = "102", Name = "Judge002", Score = score, Violation = "" },
+                new() { WsdcId = "103", Name = "Judge003", Score = score, Violation = "" }
+            ]
         };
     }
     #endregion
@@ -235,19 +236,19 @@ public class EventSubmissionRequestExample : IExamplesProvider<EventResultsReque
         return new Competitor
         {
             Callback = null,
-            Participants = new List<Participant>
-            {
-                new Participant { Id = leaderId, Type = ParticipantType.Leader, Name = leaderName },
-                new Participant { Id = followerId, Type = ParticipantType.Follower, Name = followerName }
-            },
-            Judges = new List<Judge>
-            {
-                new Judge { Id = "100", Name = "Judge000", Score = score1, Violation = "" },
-                new Judge { Id = "101", Name = "Judge001", Score = score2, Violation = "" },
-                new Judge { Id = "102", Name = "Judge002", Score = score3, Violation = "" },
-                new Judge { Id = "103", Name = "Judge003", Score = score4, Violation = "" },
-                new Judge { Id = "104", Name = "Judge004", Score = score5, Violation = "" }
-            }
+            Participants =
+            [
+                new() { WsdcId = leaderId, Type = ParticipantType.Leader, Name = leaderName },
+                new() { WsdcId = followerId, Type = ParticipantType.Follower, Name = followerName }
+            ],
+            Judges =
+            [
+                new() { WsdcId = "100", Name = "Judge000", Score = score1, Violation = "" },
+                new() { WsdcId = "101", Name = "Judge001", Score = score2, Violation = "" },
+                new() { WsdcId = "102", Name = "Judge002", Score = score3, Violation = "" },
+                new() { WsdcId = "103", Name = "Judge003", Score = score4, Violation = "" },
+                new() { WsdcId = "104", Name = "Judge004", Score = score5, Violation = "" }
+            ]
         };
     }
     #endregion

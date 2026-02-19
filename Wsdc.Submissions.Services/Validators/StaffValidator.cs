@@ -13,17 +13,17 @@ public class StaffValidator : AbstractValidator<Staff>
     public StaffValidator()
     {
         // STAFF ID VALIDATION
-        RuleFor(x => x.Id)
+        RuleFor(x => x.WsdcId)
             .NotNull()
             .WithMessage("Staff ID is required")
             .WithErrorCode("STAFF_ID_REQUIRED");
 
-        RuleFor(x => x.Id)
+        RuleFor(x => x.WsdcId)
             .MaximumLength(ValidationConstants.MaxIdLength)
             .WithMessage($"Staff ID must not exceed {ValidationConstants.MaxIdLength} characters")
             .WithErrorCode("STAFF_ID_TOO_LONG");
 
-        RuleFor(x => x.Id)
+        RuleFor(x => x.WsdcId)
             .Must(BeValidIdFormat)
             .WithMessage("Staff ID must be a positive integer or blank")
             .WithErrorCode("INVALID_STAFF_ID_FORMAT");

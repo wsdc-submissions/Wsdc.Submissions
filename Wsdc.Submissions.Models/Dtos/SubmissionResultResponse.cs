@@ -11,7 +11,7 @@ public class SubmissionResultResponse
     /// Timestamp when the results were submitted
     /// </summary>
     [JsonPropertyName("submittedAt")]
-    public DateTime SubmittedAt { get; set; }
+    public DateTimeOffset SubmittedAt { get; set; }
 
     /// <summary>
     /// Summary information for each division in the submission

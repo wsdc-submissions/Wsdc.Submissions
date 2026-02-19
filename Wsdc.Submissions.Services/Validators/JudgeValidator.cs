@@ -12,17 +12,17 @@ public class JudgeValidator : AbstractValidator<Judge>
     public JudgeValidator()
     {
         // JUDGE ID VALIDATION
-        RuleFor(x => x.Id)
+        RuleFor(x => x.WsdcId)
             .NotNull()
             .WithMessage("Judge ID is required")
             .WithErrorCode("JUDGE_ID_REQUIRED");
 
-        RuleFor(x => x.Id)
+        RuleFor(x => x.WsdcId)
             .MaximumLength(ValidationConstants.MaxIdLength)
             .WithMessage($"Judge ID must not exceed {ValidationConstants.MaxIdLength} characters")
             .WithErrorCode("JUDGE_ID_TOO_LONG");
 
-        RuleFor(x => x.Id)
+        RuleFor(x => x.WsdcId)
             .Must(BeValidIdFormat)
             .WithMessage("Judge ID must be a positive integer or blank")
             .WithErrorCode("INVALID_JUDGE_ID_FORMAT");

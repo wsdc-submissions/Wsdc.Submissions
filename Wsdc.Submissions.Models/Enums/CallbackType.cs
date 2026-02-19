@@ -5,6 +5,7 @@ namespace Wsdc.Submissions.Models.Enums;
 /// </summary>
 public enum CallbackType
 {
+    Undefined = 0,
     Yes = 1,
     No = 2,
     Alt1 = 3,

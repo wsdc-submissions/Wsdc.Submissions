@@ -11,8 +11,8 @@ public class Staff
     /// <summary>
     /// WSDC ID of the staff member (numeric string for valid IDs, 'NONE' for missing IDs, or empty string)
     /// </summary>
-    [JsonPropertyName("id")]
-    public string Id { get; set; } = string.Empty;
+    [JsonPropertyName("wsdcId")]
+    public string WsdcId { get; set; } = string.Empty;
 
     /// <summary>
     /// Type of staff role

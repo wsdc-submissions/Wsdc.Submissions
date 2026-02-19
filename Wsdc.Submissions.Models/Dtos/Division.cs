@@ -9,7 +9,7 @@ namespace Wsdc.Submissions.Models.Dtos;
 public class Division
 {
     /// <summary>
-    /// Type of the division
+    /// Type of the division.
     /// </summary>
     [JsonPropertyName("type")]
     public DivisionType Type { get; set; }
@@ -22,9 +22,9 @@ public class Division
     public DivisionType TypeSecondary { get; set; }
 
     /// <summary>
-    /// List of rounds in this division
+    /// List of rounds in this division.
     /// </summary>
     [JsonPropertyName("rounds")]
-    public List<Round> Rounds { get; set; } = new();
+    public List<Round> Rounds { get; set; } = [];
 }
 

@@ -5,10 +5,11 @@ namespace Wsdc.Submissions.Models.Enums;
 /// </summary>
 public enum StaffType
 {
-    EVENT_DIRECTOR = 1,
-    CHIEF_JUDGE_PRIMARY = 2,
-    CHIEF_JUDGE_SECONDARY = 3,
-    RAW_SCORE_JUDGE = 4,
-    SCORE_PERSON = 5
+    Undefined = 0,
+    Director = 1,
+    ChiefJudge = 2,
+    ChiefJudgeSecondary = 3,
+    RawScoreJudge = 4,
+    Scorer = 5
 }
 

@@ -1,30 +1,41 @@
 using System.Text.Json.Serialization;
-using Wsdc.Submissions.Models.Enums;
 
 namespace Wsdc.Submissions.Models.Dtos;
 
 /// <summary>
-/// Represents a dance event with all its details
+/// Represents a dance event with all its details.
 /// </summary>
 public class Event
 {
     /// <summary>
-    /// Name of the event
+    /// Id of the event.
     /// </summary>
-    [JsonPropertyName("eventName")]
-    public string EventName { get; set; } = string.Empty;
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = string.Empty;
 
     /// <summary>
-    /// Start date of the event (ISO 8601 format)
+    /// Name of the event.
     /// </summary>
-    [JsonPropertyName("eventStartDate")]
-    public DateTime EventStartDate { get; set; }
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = string.Empty;
 
     /// <summary>
-    /// End date of the event (ISO 8601 format)
+    /// Start date of the event (ISO 8601 format).
     /// </summary>
-    [JsonPropertyName("eventEndDate")]
-    public DateTime EventEndDate { get; set; }
+    [JsonPropertyName("startDate")]
+    public DateTime StartDate { get; set; }
+
+    /// <summary>
+    /// End date of the event (ISO 8601 format).
+    /// </summary>
+    [JsonPropertyName("endDate")]
+    public DateTime EndDate { get; set; }
+
+    /// <summary>
+    /// The time zone of the event (ISO time zone strings).
+    /// </summary>
+    [JsonPropertyName("timeZone")]
+    public required string TimeZone { get; set; }
 
     /// <summary>
     /// Name of the venue / hotel where the event takes place.
@@ -69,21 +80,20 @@ public class Event
     public string VenueCountry { get; set; } = string.Empty;
 
     /// <summary>
-    /// List of staff members at the event
+    /// List of staff members at the event.
     /// </summary>
     [JsonPropertyName("staff")]
-    public List<Staff> Staff { get; set; } = new();
+    public List<Staff> Staff { get; set; } = [];
 
     /// <summary>
-    /// List of registry divisions at the event
+    /// List of registry divisions at the event.
     /// </summary>
     [JsonPropertyName("divisionsRegistry")]
-    public List<Division> DivisionsRegistry { get; set; } = new();
+    public List<Division> DivisionsRegistry { get; set; } = [];
 
     /// <summary>
-    /// List of non registry divisions at the event
+    /// List of non registry divisions at the event.
     /// </summary>
     [JsonPropertyName("divisionsNonRegistry")]
-    public List<string> DivisionsNonRegistry { get; set; } = new();
+    public List<string> DivisionsNonRegistry { get; set; } = [];
 }
-
