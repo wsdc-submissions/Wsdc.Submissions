@@ -1,0 +1,343 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "WSDC Event Data Submission Schema",
+  "type": "object",
+  "description": "JSON Schema for validating WSDC event data submissions",
+  "additionalProperties": false,
+  "properties": {
+    "event": {
+      "description": "The event results being submitted",
+      "oneOf": [
+        {
+          "$ref": "#/definitions/event"
+        }
+      ]
+    }
+  },
+  "definitions": {
+    "event": {
+      "type": "object",
+      "description": "Represents a dance event with all its details.",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Id of the event."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the event."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Start date of the event (ISO 8601 format).",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "End date of the event (ISO 8601 format).",
+          "format": "date-time"
+        },
+        "timeZone": {
+          "type": "string",
+          "description": "The time zone of the event (ISO time zone strings)."
+        },
+        "venueName": {
+          "type": "string",
+          "description": "Name of the venue / hotel where the event takes place."
+        },
+        "venueAddress1": {
+          "type": "string",
+          "description": "Address line 1 of the venue / hotel where the event takes place."
+        },
+        "venueAddress2": {
+          "type": "string",
+          "description": "Address line 2 of the venue / hotel where the event takes place."
+        },
+        "venueCity": {
+          "type": "string",
+          "description": "City of the venue / hotel where the event takes place."
+        },
+        "venueStateOrProvince": {
+          "type": "string",
+          "description": "State / Province of the venue / hotel where the event takes place."
+        },
+        "venuePostalCode": {
+          "type": "string",
+          "description": "Postal code of the venue / hotel where the event takes place."
+        },
+        "venueCountry": {
+          "type": "string",
+          "description": "ISO 3166 2 letter country code of the venue / hotel where the event takes place."
+        },
+        "staff": {
+          "type": "array",
+          "description": "List of staff members at the event.",
+          "items": {
+            "$ref": "#/definitions/staff"
+          }
+        },
+        "divisionsRegistry": {
+          "type": "array",
+          "description": "List of registry divisions at the event.",
+          "items": {
+            "$ref": "#/definitions/division"
+          }
+        },
+        "divisionsNonRegistry": {
+          "type": "array",
+          "description": "List of non registry divisions at the event.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "staff": {
+      "type": "object",
+      "description": "Represents a staff member at an event",
+      "additionalProperties": false,
+      "properties": {
+        "wsdcId": {
+          "type": "string",
+          "description": "WSDC ID of the staff member (numeric string for valid IDs, \u0027NONE\u0027 for missing IDs, or empty string)"
+        },
+        "type": {
+          "description": "Type of staff role",
+          "oneOf": [
+            {
+              "$ref": "#/definitions/staffType"
+            }
+          ]
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the staff member"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email of the staff member"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number of the staff member"
+        }
+      }
+    },
+    "staffType": {
+      "type": "string",
+      "description": "Type of staff member at an event",
+      "enum": [
+        "Undefined",
+        "Director",
+        "ChiefJudge",
+        "ChiefJudgeSecondary",
+        "RawScoreJudge",
+        "Scorer"
+      ]
+    },
+    "division": {
+      "type": "object",
+      "description": "Represents a registry division (e.g., Novice, Intermediate, Advanced, AllStar, etc.)",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "description": "Type of the division.",
+          "oneOf": [
+            {
+              "$ref": "#/definitions/divisionType"
+            }
+          ]
+        },
+        "typeSecondary": {
+          "description": "Used to indicate the higher level of a combined division.  Normally set to Undefined by default.\nFor Example, the combined divison AllStar / Advanced should have the Type field set to Advanced (The lower of the two combined divisions) and the TypeSecondary field would be set to AllStar (The higher of the two combined divisions).",
+          "oneOf": [
+            {
+              "$ref": "#/definitions/divisionType"
+            }
+          ]
+        },
+        "rounds": {
+          "type": "array",
+          "description": "List of rounds in this division.",
+          "items": {
+            "$ref": "#/definitions/round"
+          }
+        }
+      }
+    },
+    "divisionType": {
+      "type": "string",
+      "description": "Type of competition division",
+      "enum": [
+        "Undefined",
+        "Newcomer",
+        "Novice",
+        "Intermediate",
+        "Advanced",
+        "AllStar",
+        "Champions",
+        "Masters",
+        "Juniors",
+        "Sophisticated"
+      ]
+    },
+    "round": {
+      "type": "object",
+      "description": "Represents a competition round (Prelim, Quarterfinal, Semifinal, Final)",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "description": "Type of round (Prelim, Quarterfinal, Semifinal, or Final)",
+          "oneOf": [
+            {
+              "$ref": "#/definitions/roundType"
+            }
+          ]
+        },
+        "scoreCaptureType": {
+          "description": "Method used to capture scores (Digital or Paper)",
+          "oneOf": [
+            {
+              "$ref": "#/definitions/scoreCaptureType"
+            }
+          ]
+        },
+        "competitors": {
+          "type": "array",
+          "description": "List of competitors in this round",
+          "items": {
+            "$ref": "#/definitions/competitor"
+          }
+        }
+      }
+    },
+    "roundType": {
+      "type": "string",
+      "description": "Type of competition round",
+      "enum": [
+        "Undefined",
+        "Prelims",
+        "Quarters",
+        "Semis",
+        "Finals"
+      ]
+    },
+    "scoreCaptureType": {
+      "type": "string",
+      "description": "Method used to capture scores at an event",
+      "enum": [
+        "Undefined",
+        "Digital",
+        "Paper"
+      ]
+    },
+    "competitor": {
+      "type": "object",
+      "description": "Represents a competitor (individual or couple) in a round.",
+      "additionalProperties": false,
+      "properties": {
+        "participants": {
+          "type": "array",
+          "description": "List of participants (dancers) in this competitor entry.",
+          "items": {
+            "$ref": "#/definitions/participant"
+          }
+        },
+        "callback": {
+          "description": "Callback status for this competitor (used in preliminary rounds, must be null for finals).\nValid values: \u0027Yes\u0027, \u0027No\u0027, \u0027Alt1\u0027, \u0027Alt2\u0027, \u0027Alt3\u0027",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/callbackType"
+            }
+          ]
+        },
+        "judges": {
+          "type": "array",
+          "description": "List of judge scores for this competitor.",
+          "items": {
+            "$ref": "#/definitions/judge"
+          }
+        },
+        "rank": {
+          "type": "integer",
+          "description": "Display order of the competitor on the scoresheet.",
+          "format": "int32"
+        }
+      }
+    },
+    "participant": {
+      "type": "object",
+      "description": "Represents a participant (dancer) in a competition",
+      "additionalProperties": false,
+      "properties": {
+        "wsdcId": {
+          "type": "string",
+          "description": "WSDC ID of the participant (numeric string for valid IDs, \u0027NONE\u0027 for missing IDs, or empty string)"
+        },
+        "type": {
+          "description": "Role of the participant (Leader or Follower)",
+          "oneOf": [
+            {
+              "$ref": "#/definitions/participantType"
+            }
+          ]
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the participant"
+        }
+      }
+    },
+    "participantType": {
+      "type": "string",
+      "description": "Role of a participant in a competition",
+      "enum": [
+        "Undefined",
+        "Leader",
+        "Follower"
+      ]
+    },
+    "callbackType": {
+      "type": "string",
+      "description": "Callback values for preliminary rounds",
+      "enum": [
+        "Undefined",
+        "Yes",
+        "No",
+        "Alt1",
+        "Alt2",
+        "Alt3"
+      ]
+    },
+    "judge": {
+      "type": "object",
+      "description": "Represents a judge\u0027s score for a competitor",
+      "additionalProperties": false,
+      "properties": {
+        "wsdcId": {
+          "type": "string",
+          "description": "WSDC ID of the judge (numeric string for valid IDs, \u0027NONE\u0027 for missing IDs, or empty string)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the judge"
+        },
+        "score": {
+          "type": "string",
+          "description": "Score value - string representing score\nFor non-finals: \u002210\u0022, \u00224.5\u0022, \u00224.3\u0022, \u00224.2\u0022, \u00220\u0022\nFor finals: positive integer as string (e.g., \u00221\u0022, \u00222\u0022, \u00223\u0022)\nValidated by FluentValidation based on round type"
+        },
+        "violation": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "Violation note (typically empty)"
+        }
+      }
+    }
+  }
+}

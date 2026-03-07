@@ -25,14 +25,14 @@ Represents an account that can authenticate via API key
 
 ### Competitor
 
-Represents a competitor (individual or couple) in a round
+Represents a competitor (individual or couple) in a round.
 
 | Property | Type | Description |
 |----------|------|-------------|
-| Participants | `List<Participant>` | List of participants (dancers) in this competitor entry |
+| Participants | `List<Participant>` | List of participants (dancers) in this competitor entry. |
 | Callback | `Nullable<CallbackType>` | Callback status for this competitor (used in preliminary rounds, must be null for finals). Valid values: 'Yes', 'No', 'Alt1', 'Alt2', 'Alt3' |
-| Judges | `List<Judge>` | List of judge scores for this competitor |
-| Rank | `int` | Display order of the competitor on the scoresheet |
+| Judges | `List<Judge>` | List of judge scores for this competitor. |
+| Rank | `int` | Display order of the competitor on the scoresheet. |
 
 ### Division
 
@@ -40,36 +40,36 @@ Represents a registry division (e.g., Novice, Intermediate, Advanced, AllStar, e
 
 | Property | Type | Description |
 |----------|------|-------------|
-| Type | `DivisionType` | Type of the division |
+| Type | `DivisionType` | Type of the division. |
 | TypeSecondary | `DivisionType` | Used to indicate the higher level of a combined division. Normally set to Undefined by default. For Example, the combined divison AllStar / Advanced should have the Type field set to Advanced (The lower of the two combined divisions) and the TypeSecondary field would be set to AllStar (The higher of the two combined divisions). |
-| Rounds | `List<Round>` | List of rounds in this division |
+| Rounds | `List<Round>` | List of rounds in this division. |
 
 ### DivisionSummary
 
-Summary information for a division in a submission result
+Summary information for a division in a submission result.
 
 | Property | Type | Description |
 |----------|------|-------------|
-| DivisionType | `DivisionType` | Type of the division |
-| LeaderCount | `int` | Distinct count of leaders from the first round |
-| FollowerCount | `int` | Distinct count of followers from the first round |
-| TotalCount | `int` | Total participants (leaders + followers) from the first round |
-| HasPrelims | `bool` | Indicates whether this division had a prelims round |
-| HasQuarters | `bool` | Indicates whether this division had a quarters round |
-| HasSemis | `bool` | Indicates whether this division had a semis round |
-| FinalsCompetitorCount | `int` | Number of competitors (couples) in the finals round (0 if no finals) |
+| DivisionType | `DivisionType` | Type of the division. |
+| LeaderCount | `int` | Distinct count of leaders from the first round. |
+| FollowerCount | `int` | Distinct count of followers from the first round. |
+| TotalCount | `int` | Total participants (leaders + followers) from the first round. |
+| HasPrelims | `bool` | Indicates whether this division had a prelims round. |
+| HasQuarters | `bool` | Indicates whether this division had a quarters round. |
+| HasSemis | `bool` | Indicates whether this division had a semis round. |
+| FinalsCompetitorCount | `int` | Number of competitors (couples) in the finals round (0 if no finals). |
 
 ### Event
 
-Represents a dance event with all its details
+Represents a dance event with all its details.
 
 | Property | Type | Description |
 |----------|------|-------------|
-| Id | `string` | Id of the event |
-| Name | `string` | Name of the event |
-| StartDate | `DateTime` | Start date of the event (ISO 8601 format) |
-| EndDate | `DateTime` | End date of the event (ISO 8601 format) |
-| TimeZone | `string` | Time zone of the event (ISO time zone string) |
+| Id | `string` | Id of the event. |
+| Name | `string` | Name of the event. |
+| StartDate | `DateTime` | Start date of the event (ISO 8601 format). |
+| EndDate | `DateTime` | End date of the event (ISO 8601 format). |
+| TimeZone | `string` | The time zone of the event (ISO time zone strings). |
 | VenueName | `string` | Name of the venue / hotel where the event takes place. |
 | VenueAddress1 | `string` | Address line 1 of the venue / hotel where the event takes place. |
 | VenueAddress2 | `string` | Address line 2 of the venue / hotel where the event takes place. |
@@ -77,9 +77,9 @@ Represents a dance event with all its details
 | VenueStateOrProvince | `string` | State / Province of the venue / hotel where the event takes place. |
 | VenuePostalCode | `string` | Postal code of the venue / hotel where the event takes place. |
 | VenueCountry | `string` | ISO 3166 2 letter country code of the venue / hotel where the event takes place. |
-| Staff | `List<Staff>` | List of staff members at the event |
-| DivisionsRegistry | `List<Division>` | List of registry divisions at the event |
-| DivisionsNonRegistry | `List<string>` | List of non registry divisions at the event |
+| Staff | `List<Staff>` | List of staff members at the event. |
+| DivisionsRegistry | `List<Division>` | List of registry divisions at the event. |
+| DivisionsNonRegistry | `List<string>` | List of non registry divisions at the event. |
 
 ### EventResultsRequest
 
@@ -220,9 +220,10 @@ Type of staff member at an event
 
 | Value | Integer | Description |
 |-------|---------|-------------|
-| Undefined | `0` |  |
-| Director | `1` |  |
-| ChiefJudge | `2` |  |
-| ChiefJudgeSecondary | `3` |  |
-| RawScoreJudge | `4` |  |
-| Scorer | `5` |  |
+| Undefined | `0` | Reserved default value. Not valid for submitted staff. |
+| Director | `1` | Event director staff member. |
+| ChiefJudge | `2` | Primary chief judge staff member. |
+| ChiefJudgeSecondary | `3` | Secondary chief judge staff member. |
+| RawScoreJudge | `4` | Raw score judge staff member. |
+| Scorer | `5` | Scorer staff member. |
+

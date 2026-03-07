@@ -73,7 +73,7 @@ public class EventValidator : AbstractValidator<Event>
         // Custom business rule: Must have at least one Chief Judge
         RuleFor(x => x.Staff)
             .Must(HaveAtLeastOneChiefJudge)
-            .WithMessage("Event must have at least one Chief Judge (CHIEF_JUDGE_PRIMARY or CHIEF_JUDGE_SECONDARY)")
+            .WithMessage(ValidationConstants.MissingChiefJudgeMessage)
             .WithErrorCode("MISSING_CHIEF_JUDGE");
 
         // DIVISIONS VALIDATION
@@ -94,7 +94,7 @@ public class EventValidator : AbstractValidator<Event>
     /// <summary>
     /// Validates that the event has at least one Chief Judge
     /// </summary>
-    private bool HaveAtLeastOneChiefJudge(List<Staff> staff)
+    private static bool HaveAtLeastOneChiefJudge(List<Staff> staff)
     {
         if (staff == null || staff.Count == 0) return false;
 

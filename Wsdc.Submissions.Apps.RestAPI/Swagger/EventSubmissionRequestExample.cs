@@ -64,9 +64,9 @@ public class EventSubmissionRequestExample : IExamplesProvider<EventResultsReque
     {
         return
         [
-            new() { WsdcId = "WSDCID001", Type = StaffType.Scorer, Name = "Staff001" },
-            new() { WsdcId = "WSDCID002", Type = StaffType.ChiefJudge, Name = "Staff002" },
-            new() { WsdcId = "WSDCID003", Type = StaffType.ChiefJudge, Name = "Staff003" }
+            new() { WsdcId = "001", Type = StaffType.Scorer, Name = "Staff001" },
+            new() { WsdcId = "002", Type = StaffType.ChiefJudge, Name = "Staff002" },
+            new() { WsdcId = "003", Type = StaffType.ChiefJudge, Name = "Staff003" }
         ];
     }
     #endregion

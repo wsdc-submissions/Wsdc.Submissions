@@ -30,8 +30,8 @@ public class StaffValidator : AbstractValidator<Staff>
 
         // STAFF TYPE VALIDATION
         RuleFor(x => x.Type)
-            .IsInEnum()
-            .WithMessage("Staff type must be one of: EVENT_DIRECTOR, CHIEF_JUDGE_PRIMARY, CHIEF_JUDGE_SECONDARY, TABULATOR, SCORING_PERSON, DECK_CAPTAIN, MUSIC_DIRECTOR")
+            .Must(BeValidStaffType)
+            .WithMessage(ValidationConstants.InvalidStaffTypeMessage)
             .WithErrorCode("INVALID_STAFF_TYPE");
 
         // STAFF NAME VALIDATION
@@ -64,9 +64,17 @@ public class StaffValidator : AbstractValidator<Staff>
     }
 
     /// <summary>
+    /// Validates that the submitted staff type is defined and not Undefined.
+    /// </summary>
+    private static bool BeValidStaffType(StaffType type)
+    {
+        return Enum.IsDefined(type) && type != StaffType.Undefined;
+    }
+
+    /// <summary>
     /// Validates that staff ID is a positive integer or blank
     /// </summary>
-    private bool BeValidIdFormat(string id)
+    private static bool BeValidIdFormat(string id)
     {
         if (string.IsNullOrEmpty(id)) return true;
         return int.TryParse(id, out var intId) && intId > 0;
