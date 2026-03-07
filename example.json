@@ -422,7 +422,7 @@
                                                                                                                     "name":  "First010 Last010"
                                                                                                                 }
                                                                                                             ],
-                                                                                           "callback":  "Alt1",
+                                                                                           "callback":  "Alt",
                                                                                            "judges":  [
                                                                                                           {
                                                                                                               "wsdcId":  "100",
@@ -459,7 +459,7 @@
                                                                                                                     "name":  "First011 Last011"
                                                                                                                 }
                                                                                                             ],
-                                                                                           "callback":  "Alt2",
+                                                                                           "callback":  "Alt",
                                                                                            "judges":  [
                                                                                                           {
                                                                                                               "wsdcId":  "100",
@@ -496,7 +496,7 @@
                                                                                                                     "name":  "First012 Last012"
                                                                                                                 }
                                                                                                             ],
-                                                                                           "callback":  "Alt3",
+                                                                                           "callback":  "Alt",
                                                                                            "judges":  [
                                                                                                           {
                                                                                                               "wsdcId":  "100",
@@ -1162,7 +1162,7 @@
                                                                                                                     "name":  "First030 Last030"
                                                                                                                 }
                                                                                                             ],
-                                                                                           "callback":  "Alt1",
+                                                                                           "callback":  "Alt",
                                                                                            "judges":  [
                                                                                                           {
                                                                                                               "wsdcId":  "100",
@@ -1199,7 +1199,7 @@
                                                                                                                     "name":  "First031 Last031"
                                                                                                                 }
                                                                                                             ],
-                                                                                           "callback":  "Alt2",
+                                                                                           "callback":  "Alt",
                                                                                            "judges":  [
                                                                                                           {
                                                                                                               "wsdcId":  "100",
@@ -1236,7 +1236,7 @@
                                                                                                                     "name":  "First032 Last032"
                                                                                                                 }
                                                                                                             ],
-                                                                                           "callback":  "Alt3",
+                                                                                           "callback":  "Alt",
                                                                                            "judges":  [
                                                                                                           {
                                                                                                               "wsdcId":  "100",

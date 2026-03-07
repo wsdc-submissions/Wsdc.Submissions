@@ -245,7 +245,7 @@
           }
         },
         "callback": {
-          "description": "Callback status for this competitor (used in preliminary rounds, must be null for finals).\nValid values: \u0027Yes\u0027, \u0027No\u0027, \u0027Alt1\u0027, \u0027Alt2\u0027, \u0027Alt3\u0027",
+          "description": "Callback status for this competitor (used in preliminary rounds, must be null for finals).\nValid values: \u0027Yes\u0027, \u0027No\u0027, \u0027Alt\u0027",
           "oneOf": [
             {
               "type": "null"
@@ -308,9 +308,7 @@
         "Undefined",
         "Yes",
         "No",
-        "Alt1",
-        "Alt2",
-        "Alt3"
+        "Alt"
       ]
     },
     "judge": {

@@ -194,12 +194,12 @@ public class RoundValidator : AbstractValidator<Round>
             if (!competitor.Callback.HasValue)
             {
                 context.AddFailure(propertyPath,
-                    "Callback is required for non-final rounds. Must be 'Yes', 'No', 'Alt1', 'Alt2', or 'Alt3'");
+                    "Callback is required for non-final rounds. Must be 'Yes', 'No', or 'Alt'");
             }
             else if (!Enum.IsDefined(typeof(CallbackType), competitor.Callback.Value))
             {
                 context.AddFailure(propertyPath,
-                    $"Callback '{competitor.Callback.Value}' is invalid. Must be 'Yes', 'No', 'Alt1', 'Alt2', or 'Alt3'");
+                    $"Callback '{competitor.Callback.Value}' is invalid. Must be 'Yes', 'No', or 'Alt'");
             }
         }
     }

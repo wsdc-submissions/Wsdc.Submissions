@@ -16,7 +16,7 @@ public class Competitor
 
     /// <summary>
     /// Callback status for this competitor (used in preliminary rounds, must be null for finals).
-    /// Valid values: 'Yes', 'No', 'Alt1', 'Alt2', 'Alt3'
+    /// Valid values: 'Yes', 'No', 'Alt'
     /// </summary>
     [JsonPropertyName("callback")]
     public CallbackType? Callback { get; set; }

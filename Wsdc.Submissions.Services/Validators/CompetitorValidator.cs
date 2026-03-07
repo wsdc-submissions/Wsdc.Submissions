@@ -35,7 +35,7 @@ public class CompetitorValidator : AbstractValidator<Competitor>
         {
             RuleFor(x => x.Callback)
                 .IsInEnum()
-                .WithMessage("Callback must be 'Yes', 'No', 'Alt1', 'Alt2', or 'Alt3'")
+                .WithMessage("Callback must be 'Yes', 'No', or 'Alt'")
                 .WithErrorCode("INVALID_CALLBACK");
         });
 

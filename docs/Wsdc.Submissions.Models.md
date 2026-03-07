@@ -30,7 +30,7 @@ Represents a competitor (individual or couple) in a round.
 | Property | Type | Description |
 |----------|------|-------------|
 | Participants | `List<Participant>` | List of participants (dancers) in this competitor entry. |
-| Callback | `Nullable<CallbackType>` | Callback status for this competitor (used in preliminary rounds, must be null for finals). Valid values: 'Yes', 'No', 'Alt1', 'Alt2', 'Alt3' |
+| Callback | `Nullable<CallbackType>` | Callback status for this competitor (used in preliminary rounds, must be null for finals). Valid values: 'Yes', 'No', 'Alt' |
 | Judges | `List<Judge>` | List of judge scores for this competitor. |
 | Rank | `int` | Display order of the competitor on the scoresheet. |
 
@@ -161,9 +161,7 @@ Callback values for preliminary rounds
 | Undefined | `0` |  |
 | Yes | `1` |  |
 | No | `2` |  |
-| Alt1 | `3` |  |
-| Alt2 | `4` |  |
-| Alt3 | `5` |  |
+| Alt | `3` |  |
 
 ### DivisionType
 
