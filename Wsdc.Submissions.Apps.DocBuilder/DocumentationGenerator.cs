@@ -329,6 +329,7 @@ public class DocumentationGenerator
             "Decimal" => "decimal",
             "Single" => "float",
             "DateTime" => "DateTime",
+            "DateTimeOffset" => "DateTimeOffset",
             _ => type.Name
         };
     }

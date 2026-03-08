@@ -35,7 +35,7 @@ public class CompetitorValidator : AbstractValidator<Competitor>
         {
             RuleFor(x => x.Callback)
                 .IsInEnum()
-                .WithMessage("Callback must be 'Yes', 'No', 'Alt1', 'Alt2', or 'Alt3'")
+                .WithMessage("Callback must be 'Yes', 'No', or 'Alt'")
                 .WithErrorCode("INVALID_CALLBACK");
         });
 
@@ -63,8 +63,8 @@ public class CompetitorValidator : AbstractValidator<Competitor>
         if (participants == null || participants.Count == 0) return true;
 
         var validIds = participants
-            .Where(p => !string.IsNullOrEmpty(p.Id))
-            .Select(p => p.Id)
+            .Where(p => !string.IsNullOrEmpty(p.WsdcId))
+            .Select(p => p.WsdcId)
             .ToList();
 
         return validIds.Count == validIds.Distinct().Count();
@@ -77,7 +77,7 @@ public class CompetitorValidator : AbstractValidator<Competitor>
     {
         if (judges == null || judges.Count == 0) return true;
 
-        var judgeIds = judges.Select(j => j.Id).ToList();
+        var judgeIds = judges.Select(j => j.WsdcId).ToList();
         return judgeIds.Count == judgeIds.Distinct().Count();
     }
 }

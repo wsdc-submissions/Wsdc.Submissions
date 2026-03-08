@@ -18,23 +18,26 @@ This API:
 ```
 EventResultsRequest
 └── Event
-    ├── eventName, eventStartDate, eventEndDate, eventLocation
-    ├── scoreCaptureType (Digital | Paper)
+    ├── id, name, startDate, endDate, timeZone
+    ├── venueName, venueAddress1, venueAddress2, venueCity, venueStateOrProvince, venuePostalCode, venueCountry
     ├── Staff[]
-    │   ├── id, name, email, phone
-    │   └── type (EVENT_DIRECTOR, CHIEF_JUDGE_PRIMARY, CHIEF_JUDGE_SECONDARY, RAW_SCORE_JUDGE, SCORE_PERSON)
-    └── Divisions[]
-        ├── type (Newcomer, Novice, Intermediate, Advanced, AllStar, Champions, Masters, Juniors, Sophisticated)
-        └── Rounds[]
-            ├── type (Prelims, Quarters, Semis, Finals)
-            └── Competitors[]
-                ├── callback (Yes, No, Alt1, Alt2, Alt3) — prelims only
-                ├── Participants[]
-                │   ├── id, name
-                │   └── type (Leader, Follower)
-                └── Judges[]
-                    ├── id, name
-                    └── score (prelims: "10", "4.5", "4.3", "4.2", "0" | finals: placement "1", "2", etc.)
+    │   ├── wsdcId, name, email, phone
+    │   └── type (Director, ChiefJudge, ChiefJudgeSecondary, RawScoreJudge, Scorer)
+    ├── DivisionsRegistry[]
+    │   ├── type, typeSecondary
+    │   └── Rounds[]
+    │       ├── type (Prelims, Quarters, Semis, Finals)
+    │       ├── scoreCaptureType (Digital | Paper)
+    │       └── Competitors[]
+    │           ├── callback (Yes, No, Alt) — prelims only
+    │           ├── rank
+    │           ├── Participants[]
+    │           │   ├── wsdcId, name
+    │           │   └── type (Leader, Follower)
+    │           └── Judges[]
+    │               ├── wsdcId, name, violation
+    │               └── score (prelims: "10", "4.5", "4.3", "4.2", "0" | finals: placement "1", "2", etc.)
+    └── DivisionsNonRegistry[]
 ```
 
 ---

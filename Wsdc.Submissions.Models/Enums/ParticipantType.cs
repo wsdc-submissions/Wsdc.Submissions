@@ -5,6 +5,7 @@ namespace Wsdc.Submissions.Models.Enums;
 /// </summary>
 public enum ParticipantType
 {
+    Undefined = 0,
     Leader = 1,
     Follower = 2
 }

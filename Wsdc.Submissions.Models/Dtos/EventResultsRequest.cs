@@ -11,6 +11,6 @@ public class EventResultsRequest
     /// The event results being submitted
     /// </summary>
     [JsonPropertyName("event")]
-    public Event Event { get; set; } = new();
+    public required Event Event { get; set; }
 }
 

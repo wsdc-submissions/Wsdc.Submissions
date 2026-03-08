@@ -13,7 +13,7 @@ public class EventSubmissionRequestExample : IExamplesProvider<EventResultsReque
     #region Score Constants
     private const string ScoreYes = "10";
     private const string ScoreNo = "0";
-    private const string ScoreAlt1 = "4.5";
+    private const string ScoreAlt = "4.5";
     private const string ScoreAlt2 = "4.3";
     private const string ScoreAlt3 = "4.2";
     #endregion
@@ -27,9 +27,10 @@ public class EventSubmissionRequestExample : IExamplesProvider<EventResultsReque
         {
             Event = new Event
             {
-                EventName = "The Test Event",
-                EventStartDate = new DateTime(2025, 5, 2, 0, 0, 0, DateTimeKind.Utc),
-                EventEndDate = new DateTime(2025, 5, 4, 0, 0, 0, DateTimeKind.Utc),
+                Name = "The Test Event",
+                StartDate = DateTime.Parse("2025/5/4"), // May 2 2025
+                EndDate = DateTime.Parse("2025/5/4"), // May 2 2025
+                TimeZone = "UTC−05:00",
                 VenueName = "The address of the event venue.",
                 VenueAddress1 = "Venue address line 1",
                 VenueAddress2 = "Venue address line 2",
@@ -38,19 +39,19 @@ public class EventSubmissionRequestExample : IExamplesProvider<EventResultsReque
                 VenuePostalCode = "12345",
                 VenueStateOrProvince = "IL",
                 Staff = CreateStaffList(),
-                DivisionsRegistry = new List<Division>
-                {
-                    new Division
+                DivisionsRegistry =
+                [
+                    new()
                     {
                         Type = DivisionType.Novice,
                         TypeSecondary = DivisionType.Undefined,
-                        Rounds = new List<Round>
-                        {
+                        Rounds =
+                        [
                             CreatePrelimRound(),
                             CreateFinalRound()
-                        }
+                        ]
                     }
-                }
+                ]
             }
         };
     }
@@ -61,12 +62,12 @@ public class EventSubmissionRequestExample : IExamplesProvider<EventResultsReque
     /// </summary>
     private static List<Staff> CreateStaffList()
     {
-        return new List<Staff>
-        {
-            new Staff { Id = "", Type = StaffType.SCORE_PERSON, Name = "Staff000" },
-            new Staff { Id = "", Type = StaffType.CHIEF_JUDGE_PRIMARY, Name = "Staff001" },
-            new Staff { Id = "", Type = StaffType.CHIEF_JUDGE_PRIMARY, Name = "Staff002" }
-        };
+        return
+        [
+            new() { WsdcId = "001", Type = StaffType.Scorer, Name = "Staff001" },
+            new() { WsdcId = "002", Type = StaffType.ChiefJudge, Name = "Staff002" },
+            new() { WsdcId = "003", Type = StaffType.ChiefJudge, Name = "Staff003" }
+        ];
     }
     #endregion
 
@@ -115,9 +116,9 @@ public class EventSubmissionRequestExample : IExamplesProvider<EventResultsReque
             CreatePrelimCompetitor("008", ParticipantType.Leader, "First008 Last008", CallbackType.Yes, ScoreYes),
             CreatePrelimCompetitor("009", ParticipantType.Leader, "First009 Last009", CallbackType.Yes, ScoreYes),
             // Leaders who do not make finals (alternates and no callbacks)
-            CreatePrelimCompetitor("010", ParticipantType.Leader, "First010 Last010", CallbackType.Alt1, ScoreAlt1),
-            CreatePrelimCompetitor("011", ParticipantType.Leader, "First011 Last011", CallbackType.Alt2, ScoreAlt2),
-            CreatePrelimCompetitor("012", ParticipantType.Leader, "First012 Last012", CallbackType.Alt3, ScoreAlt3),
+            CreatePrelimCompetitor("010", ParticipantType.Leader, "First010 Last010", CallbackType.Alt, ScoreAlt),
+            CreatePrelimCompetitor("011", ParticipantType.Leader, "First011 Last011", CallbackType.Alt, ScoreAlt2),
+            CreatePrelimCompetitor("012", ParticipantType.Leader, "First012 Last012", CallbackType.Alt, ScoreAlt3),
             CreatePrelimCompetitor("013", ParticipantType.Leader, "First013 Last013", CallbackType.No, ScoreNo),
             CreatePrelimCompetitor("014", ParticipantType.Leader, "First014 Last014", CallbackType.No, ScoreNo),
             CreatePrelimCompetitor("015", ParticipantType.Leader, "First015 Last015", CallbackType.No, ScoreNo),
@@ -148,9 +149,9 @@ public class EventSubmissionRequestExample : IExamplesProvider<EventResultsReque
             CreatePrelimCompetitor("", ParticipantType.Follower, "First028 Last028", CallbackType.Yes, ScoreYes),
             CreatePrelimCompetitor("029", ParticipantType.Follower, "First029 Last029", CallbackType.Yes, ScoreYes),
             // Followers who do not make finals (alternates and no callbacks)
-            CreatePrelimCompetitor("030", ParticipantType.Follower, "First030 Last030", CallbackType.Alt1, ScoreAlt1),
-            CreatePrelimCompetitor("031", ParticipantType.Follower, "First031 Last031", CallbackType.Alt2, ScoreAlt2),
-            CreatePrelimCompetitor("032", ParticipantType.Follower, "First032 Last032", CallbackType.Alt3, ScoreAlt3),
+            CreatePrelimCompetitor("030", ParticipantType.Follower, "First030 Last030", CallbackType.Alt, ScoreAlt),
+            CreatePrelimCompetitor("031", ParticipantType.Follower, "First031 Last031", CallbackType.Alt, ScoreAlt2),
+            CreatePrelimCompetitor("032", ParticipantType.Follower, "First032 Last032", CallbackType.Alt, ScoreAlt3),
             CreatePrelimCompetitor("033", ParticipantType.Follower, "First033 Last033", CallbackType.No, ScoreNo),
             CreatePrelimCompetitor("034", ParticipantType.Follower, "First034 Last034", CallbackType.No, ScoreNo),
             CreatePrelimCompetitor("035", ParticipantType.Follower, "First035 Last035", CallbackType.No, ScoreNo),
@@ -175,17 +176,17 @@ public class EventSubmissionRequestExample : IExamplesProvider<EventResultsReque
         return new Competitor
         {
             Callback = callback,
-            Participants = new List<Participant>
-            {
-                new Participant { Id = participantId, Type = type, Name = name }
-            },
-            Judges = new List<Judge>
-            {
-                new Judge { Id = "100", Name = "Judge000", Score = score, Violation = "" },
-                new Judge { Id = "101", Name = "Judge001", Score = score, Violation = "" },
-                new Judge { Id = "102", Name = "Judge002", Score = score, Violation = "" },
-                new Judge { Id = "103", Name = "Judge003", Score = score, Violation = "" }
-            }
+            Participants =
+            [
+                new() { WsdcId = participantId, Type = type, Name = name }
+            ],
+            Judges =
+            [
+                new() { WsdcId = "100", Name = "Judge000", Score = score, Violation = "" },
+                new() { WsdcId = "101", Name = "Judge001", Score = score, Violation = "" },
+                new() { WsdcId = "102", Name = "Judge002", Score = score, Violation = "" },
+                new() { WsdcId = "103", Name = "Judge003", Score = score, Violation = "" }
+            ]
         };
     }
     #endregion
@@ -235,19 +236,19 @@ public class EventSubmissionRequestExample : IExamplesProvider<EventResultsReque
         return new Competitor
         {
             Callback = null,
-            Participants = new List<Participant>
-            {
-                new Participant { Id = leaderId, Type = ParticipantType.Leader, Name = leaderName },
-                new Participant { Id = followerId, Type = ParticipantType.Follower, Name = followerName }
-            },
-            Judges = new List<Judge>
-            {
-                new Judge { Id = "100", Name = "Judge000", Score = score1, Violation = "" },
-                new Judge { Id = "101", Name = "Judge001", Score = score2, Violation = "" },
-                new Judge { Id = "102", Name = "Judge002", Score = score3, Violation = "" },
-                new Judge { Id = "103", Name = "Judge003", Score = score4, Violation = "" },
-                new Judge { Id = "104", Name = "Judge004", Score = score5, Violation = "" }
-            }
+            Participants =
+            [
+                new() { WsdcId = leaderId, Type = ParticipantType.Leader, Name = leaderName },
+                new() { WsdcId = followerId, Type = ParticipantType.Follower, Name = followerName }
+            ],
+            Judges =
+            [
+                new() { WsdcId = "100", Name = "Judge000", Score = score1, Violation = "" },
+                new() { WsdcId = "101", Name = "Judge001", Score = score2, Violation = "" },
+                new() { WsdcId = "102", Name = "Judge002", Score = score3, Violation = "" },
+                new() { WsdcId = "103", Name = "Judge003", Score = score4, Violation = "" },
+                new() { WsdcId = "104", Name = "Judge004", Score = score5, Violation = "" }
+            ]
         };
     }
     #endregion

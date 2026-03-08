@@ -5,6 +5,7 @@ namespace Wsdc.Submissions.Models.Enums;
 /// </summary>
 public enum ScoreCaptureType
 {
+    Undefined = 0,
     Digital = 1,
     Paper = 2
 }

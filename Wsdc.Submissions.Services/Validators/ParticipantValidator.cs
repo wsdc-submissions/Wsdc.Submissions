@@ -13,17 +13,17 @@ public class ParticipantValidator : AbstractValidator<Participant>
     public ParticipantValidator()
     {
         // PARTICIPANT ID VALIDATION
-        RuleFor(x => x.Id)
+        RuleFor(x => x.WsdcId)
             .NotNull()
             .WithMessage("Participant ID is required")
             .WithErrorCode("PARTICIPANT_ID_REQUIRED");
 
-        RuleFor(x => x.Id)
+        RuleFor(x => x.WsdcId)
             .MaximumLength(ValidationConstants.MaxIdLength)
             .WithMessage($"Participant ID must not exceed {ValidationConstants.MaxIdLength} characters")
             .WithErrorCode("PARTICIPANT_ID_TOO_LONG");
 
-        RuleFor(x => x.Id)
+        RuleFor(x => x.WsdcId)
             .Must(BeValidIdFormat)
             .WithMessage("Participant ID must be a positive integer or blank")
             .WithErrorCode("INVALID_PARTICIPANT_ID_FORMAT");

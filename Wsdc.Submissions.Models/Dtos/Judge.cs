@@ -10,8 +10,8 @@ public class Judge
     /// <summary>
     /// WSDC ID of the judge (numeric string for valid IDs, 'NONE' for missing IDs, or empty string)
     /// </summary>
-    [JsonPropertyName("id")]
-    public string Id { get; set; } = string.Empty;
+    [JsonPropertyName("wsdcId")]
+    public string WsdcId { get; set; } = string.Empty;
 
     /// <summary>
     /// Full name of the judge

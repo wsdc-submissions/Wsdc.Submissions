@@ -13,25 +13,25 @@ public class StaffValidator : AbstractValidator<Staff>
     public StaffValidator()
     {
         // STAFF ID VALIDATION
-        RuleFor(x => x.Id)
+        RuleFor(x => x.WsdcId)
             .NotNull()
             .WithMessage("Staff ID is required")
             .WithErrorCode("STAFF_ID_REQUIRED");
 
-        RuleFor(x => x.Id)
+        RuleFor(x => x.WsdcId)
             .MaximumLength(ValidationConstants.MaxIdLength)
             .WithMessage($"Staff ID must not exceed {ValidationConstants.MaxIdLength} characters")
             .WithErrorCode("STAFF_ID_TOO_LONG");
 
-        RuleFor(x => x.Id)
+        RuleFor(x => x.WsdcId)
             .Must(BeValidIdFormat)
             .WithMessage("Staff ID must be a positive integer or blank")
             .WithErrorCode("INVALID_STAFF_ID_FORMAT");
 
         // STAFF TYPE VALIDATION
         RuleFor(x => x.Type)
-            .IsInEnum()
-            .WithMessage("Staff type must be one of: EVENT_DIRECTOR, CHIEF_JUDGE_PRIMARY, CHIEF_JUDGE_SECONDARY, TABULATOR, SCORING_PERSON, DECK_CAPTAIN, MUSIC_DIRECTOR")
+            .Must(BeValidStaffType)
+            .WithMessage(ValidationConstants.InvalidStaffTypeMessage)
             .WithErrorCode("INVALID_STAFF_TYPE");
 
         // STAFF NAME VALIDATION
@@ -64,9 +64,17 @@ public class StaffValidator : AbstractValidator<Staff>
     }
 
     /// <summary>
+    /// Validates that the submitted staff type is defined and not Undefined.
+    /// </summary>
+    private static bool BeValidStaffType(StaffType type)
+    {
+        return Enum.IsDefined(type) && type != StaffType.Undefined;
+    }
+
+    /// <summary>
     /// Validates that staff ID is a positive integer or blank
     /// </summary>
-    private bool BeValidIdFormat(string id)
+    private static bool BeValidIdFormat(string id)
     {
         if (string.IsNullOrEmpty(id)) return true;
         return int.TryParse(id, out var intId) && intId > 0;

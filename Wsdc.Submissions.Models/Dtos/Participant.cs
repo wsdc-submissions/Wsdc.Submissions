@@ -11,8 +11,8 @@ public class Participant
     /// <summary>
     /// WSDC ID of the participant (numeric string for valid IDs, 'NONE' for missing IDs, or empty string)
     /// </summary>
-    [JsonPropertyName("id")]
-    public string Id { get; set; } = string.Empty;
+    [JsonPropertyName("wsdcId")]
+    public string WsdcId { get; set; } = string.Empty;
 
     /// <summary>
     /// Role of the participant (Leader or Follower)
@@ -30,12 +30,12 @@ public class Participant
     /// Helper property to check if participant has a valid WSDC ID
     /// </summary>
     [JsonIgnore]
-    public bool HasValidWsdcId => int.TryParse(Id, out var id) && id > 0;
+    public bool HasValidWsdcId => int.TryParse(WsdcId, out var id) && id > 0;
 
     /// <summary>
     /// Helper property to get the WSDC ID as an integer if valid
     /// </summary>
     [JsonIgnore]
-    public int? WsdcIdValue => int.TryParse(Id, out var id) && id > 0 ? id : null;
+    public int? WsdcIdValue => int.TryParse(WsdcId, out var id) && id > 0 ? id : null;
 }
 

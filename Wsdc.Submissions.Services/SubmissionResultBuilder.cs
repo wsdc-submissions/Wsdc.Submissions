@@ -20,7 +20,7 @@ public class SubmissionResultBuilder : ISubmissionResultBuilder
 
         var response = new SubmissionResultResponse
         {
-            SubmittedAt = DateTime.UtcNow,
+            SubmittedAt = DateTimeOffset.UtcNow,
             Divisions = divisionSummaries,
             TotalLeaders = divisionSummaries.Sum(d => d.LeaderCount),
             TotalFollowers = divisionSummaries.Sum(d => d.FollowerCount),
@@ -107,7 +107,7 @@ public class SubmissionResultBuilder : ISubmissionResultBuilder
     {
         return participants
             .Where(p => p.Type == role)
-            .GroupBy(p => p.HasValidWsdcId ? p.Id : p.Name)
+            .GroupBy(p => p.HasValidWsdcId ? p.WsdcId : p.Name)
             .Count();
     }
 
