@@ -9,7 +9,7 @@ namespace Wsdc.Submissions.Models.Dtos;
 public class Participant
 {
     /// <summary>
-    /// WSDC ID of the participant (numeric string for valid IDs, 'NONE' for missing IDs, or empty string)
+    /// WSDC ID of the participant, when they have one. Optional.
     /// </summary>
     [JsonPropertyName("wsdcId")]
     public string WsdcId { get; set; } = string.Empty;
@@ -27,6 +27,13 @@ public class Participant
     public string Name { get; set; } = string.Empty;
 
     /// <summary>
+    /// Correlates participant entries across a submission. Ideally a scoring-system generated
+    /// UUID/GUID, used to disambiguate competitors sharing a name who have no WSDC ID.
+    /// </summary>
+    [JsonPropertyName("correlationId")]
+    public string? CorrelationId { get; set; }
+
+    /// <summary>
     /// Helper property to check if participant has a valid WSDC ID
     /// </summary>
     [JsonIgnore]
@@ -38,4 +45,3 @@ public class Participant
     [JsonIgnore]
     public int? WsdcIdValue => int.TryParse(WsdcId, out var id) && id > 0 ? id : null;
 }
-

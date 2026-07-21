@@ -9,7 +9,7 @@ namespace Wsdc.Submissions.Models.Dtos;
 public class Staff
 {
     /// <summary>
-    /// WSDC ID of the staff member (numeric string for valid IDs, 'NONE' for missing IDs, or empty string)
+    /// WSDC ID of the staff member, when they have one. Optional.
     /// </summary>
     [JsonPropertyName("wsdcId")]
     public string WsdcId { get; set; } = string.Empty;
@@ -37,5 +37,11 @@ public class Staff
     /// </summary>
     [JsonPropertyName("phone")]
     public string Phone { get; set; } = string.Empty;
-}
 
+    /// <summary>
+    /// Correlates staff entries across a submission. Ideally a scoring-system generated
+    /// UUID/GUID, used to disambiguate staff sharing a name who have no WSDC ID.
+    /// </summary>
+    [JsonPropertyName("correlationId")]
+    public string? CorrelationId { get; set; }
+}

@@ -171,7 +171,13 @@ try
     // Register repositories
     builder.Services.AddSingleton<IAccountRepository, InMemoryAccountRepository>();
 
+    // The WSDC registry of sanctioned events is not yet reachable from this service. The null
+    // implementation reports no records, so event details are never contradicted by data we do
+    // not have. Replace this registration once a real registry source is available.
+    builder.Services.AddSingleton<IWsdcRegistryRepository, NullWsdcRegistryRepository>();
+
     // Register services as scoped
+    builder.Services.AddScoped<IEventRegistryChecker, EventRegistryChecker>();
     builder.Services.AddScoped<ISubmissionResultBuilder, SubmissionResultBuilder>();
     builder.Services.AddScoped<IWsdcSubmissionsService, WsdcSubmissionsService>();
     builder.Services.AddScoped<IWsdcSubmissionsValidationService, WsdcSubmissionsValidationService>();
@@ -274,7 +280,11 @@ try
 
     app.Run();
 }
-catch (Exception ex)
+// HostAbortedException and the host factory's internal StopTheHostException are how the
+// generic host and WebApplicationFactory unwind the entry point on purpose. Swallowing them
+// here would hang integration tests, so let them propagate.
+catch (Exception ex) when (ex is not HostAbortedException
+                           && ex.GetType().Name != "StopTheHostException")
 {
     Log.Fatal(ex, "Application terminated unexpectedly");
 }
@@ -282,3 +292,8 @@ finally
 {
     Log.CloseAndFlush();
 }
+
+/// <summary>
+/// Exposed so integration tests can host the API with WebApplicationFactory.
+/// </summary>
+public partial class Program;

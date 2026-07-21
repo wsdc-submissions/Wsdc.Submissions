@@ -5,7 +5,7 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 namespace Wsdc.Submissions.Apps.RestAPI.Schema;
 
 /// <summary>
-/// Swagger schema filter that provides proper documentation for the Judge.Score property
+/// Swagger schema filter that provides proper documentation for the ScoringEntry.Score property
 /// For non-finals: "10", "4.5", "4.3", "4.2", "0"
 /// For finals: positive integer as string (e.g., "1", "2", "3")
 /// </summary>
@@ -13,7 +13,7 @@ public class JudgeScoreSchemaFilter : ISchemaFilter
 {
     public void Apply(OpenApiSchema schema, SchemaFilterContext context)
     {
-        if (context.Type != typeof(Wsdc.Submissions.Models.Dtos.Judge))
+        if (context.Type != typeof(Wsdc.Submissions.Models.Dtos.ScoringEntry))
         {
             return;
         }

@@ -56,7 +56,7 @@ public class LenientEnumConverter<TEnum> : JsonConverter<TEnum> where TEnum : st
                 return default;
             }
 
-            if (Enum.TryParse<TEnum>(stringValue, ignoreCase: false, out var result) && Enum.IsDefined(typeof(TEnum), result))
+            if (Enum.TryParse<TEnum>(stringValue, ignoreCase: true, out var result) && Enum.IsDefined(typeof(TEnum), result))
             {
                 return result;
             }
@@ -104,7 +104,7 @@ public class LenientNullableEnumConverter<TEnum> : JsonConverter<TEnum?> where T
                 return null;
             }
 
-            if (Enum.TryParse<TEnum>(stringValue, ignoreCase: false, out var result) && Enum.IsDefined(typeof(TEnum), result))
+            if (Enum.TryParse<TEnum>(stringValue, ignoreCase: true, out var result) && Enum.IsDefined(typeof(TEnum), result))
             {
                 return result;
             }

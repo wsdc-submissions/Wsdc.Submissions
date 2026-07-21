@@ -8,7 +8,8 @@ namespace Wsdc.Submissions.Models.Dtos;
 public class Event
 {
     /// <summary>
-    /// Id of the event.
+    /// Event key in the format [UUID]_[YYYYMM], where the UUID is issued by the WSDC to the
+    /// event and YYYYMM is the year and month the results are being submitted.
     /// </summary>
     [JsonPropertyName("id")]
     public string Id { get; set; } = string.Empty;
@@ -16,26 +17,20 @@ public class Event
     /// <summary>
     /// Name of the event.
     /// </summary>
-    [JsonPropertyName("name")]
-    public string Name { get; set; } = string.Empty;
+    [JsonPropertyName("eventName")]
+    public string EventName { get; set; } = string.Empty;
 
     /// <summary>
-    /// Start date of the event (ISO 8601 format).
+    /// Start date of the event (ISO 8601 date, YYYY-MM-DD).
     /// </summary>
-    [JsonPropertyName("startDate")]
-    public DateTime StartDate { get; set; }
+    [JsonPropertyName("eventStartDate")]
+    public DateTime EventStartDate { get; set; }
 
     /// <summary>
-    /// End date of the event (ISO 8601 format).
+    /// End date of the event (ISO 8601 date, YYYY-MM-DD).
     /// </summary>
-    [JsonPropertyName("endDate")]
-    public DateTime EndDate { get; set; }
-
-    /// <summary>
-    /// The time zone of the event (ISO time zone strings).
-    /// </summary>
-    [JsonPropertyName("timeZone")]
-    public required string TimeZone { get; set; }
+    [JsonPropertyName("eventEndDate")]
+    public DateTime EventEndDate { get; set; }
 
     /// <summary>
     /// Name of the venue / hotel where the event takes place.
@@ -74,7 +69,7 @@ public class Event
     public string VenuePostalCode { get; set; } = string.Empty;
 
     /// <summary>
-    /// ISO 3166 2 letter country code of the venue / hotel where the event takes place.
+    /// ISO 3166-1 alpha-2 country code of the venue / hotel where the event takes place.
     /// </summary>
     [JsonPropertyName("venueCountry")]
     public string VenueCountry { get; set; } = string.Empty;

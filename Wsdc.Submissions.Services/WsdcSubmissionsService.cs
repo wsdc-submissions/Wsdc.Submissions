@@ -15,15 +15,18 @@ public class WsdcSubmissionsService : IWsdcSubmissionsService
 {
     private readonly IValidator<EventResultsRequest> _validator;
     private readonly ISubmissionResultBuilder _resultBuilder;
+    private readonly IEventRegistryChecker _registryChecker;
     private readonly ILogger<WsdcSubmissionsService> _logger;
 
     public WsdcSubmissionsService(
         IValidator<EventResultsRequest> validator,
         ISubmissionResultBuilder resultBuilder,
+        IEventRegistryChecker registryChecker,
         ILogger<WsdcSubmissionsService> logger)
     {
         _validator = validator ?? throw new ArgumentNullException(nameof(validator));
         _resultBuilder = resultBuilder ?? throw new ArgumentNullException(nameof(resultBuilder));
+        _registryChecker = registryChecker ?? throw new ArgumentNullException(nameof(registryChecker));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -44,19 +47,27 @@ public class WsdcSubmissionsService : IWsdcSubmissionsService
             );
         }
 
-        // Perform validation
+        // Perform validation. Warnings do not block a submission, so branch on the error list
+        // rather than on IsValid, which is false whenever any failure is present.
         var validationResult = await _validator.ValidateAsync(request);
+        var (errors, warnings) = ValidationErrorConverter.Partition(validationResult.Errors);
 
-        if (!validationResult.IsValid)
+        // Event details that disagree with the registry are flagged, never blocking.
+        warnings.AddRange(await _registryChecker.CheckAsync(request.Event));
+
+        if (errors.Count > 0)
         {
-            _logger.LogWarning("Event data submission failed validation with {ErrorCount} errors", validationResult.Errors.Count);
+            _logger.LogWarning(
+                "Event data submission failed validation with {ErrorCount} errors and {WarningCount} warnings",
+                errors.Count,
+                warnings.Count);
 
-            var serviceErrors = ValidationErrorConverter.ToServiceErrors(validationResult.Errors);
-
-            return ServiceResponse<SubmissionResultResponse>.Failure(serviceErrors);
+            return ServiceResponse<SubmissionResultResponse>.Failure(errors, warnings);
         }
 
-        _logger.LogInformation("Event data submission validation successful");
+        _logger.LogInformation(
+            "Event data submission validation successful with {WarningCount} warnings",
+            warnings.Count);
 
         // TODO: do something with the validated event results
         // ensure this operation is idempotent
@@ -69,7 +80,7 @@ public class WsdcSubmissionsService : IWsdcSubmissionsService
             response.Divisions.Count,
             response.SubmittedAt);
 
-        return ServiceResponse<SubmissionResultResponse>.Success(response);
+        return ServiceResponse<SubmissionResultResponse>.Success(response, warnings);
     }
 }
 

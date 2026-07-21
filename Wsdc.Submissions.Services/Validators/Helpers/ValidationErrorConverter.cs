@@ -4,7 +4,7 @@ using Wsdc.Submissions.Core;
 namespace Wsdc.Submissions.Services.Validators.Helpers;
 
 /// <summary>
-/// Helper class to convert validation errors to ServiceError format
+/// Helper class to convert validation failures to ServiceError format
 /// </summary>
 public static class ValidationErrorConverter
 {
@@ -35,6 +35,39 @@ public static class ValidationErrorConverter
     }
 
     /// <summary>
+    /// Splits validation failures into blocking errors and non-blocking warnings.
+    /// </summary>
+    /// <remarks>
+    /// FluentValidation reports a result as invalid whenever any failure is present, regardless
+    /// of severity. Callers must therefore branch on the error list produced here rather than on
+    /// <c>ValidationResult.IsValid</c>, or warning-only submissions would be rejected.
+    /// </remarks>
+    /// <param name="failures">The validation failures to partition</param>
+    /// <returns>The blocking errors and the non-blocking warnings</returns>
+    public static (List<ServiceError> Errors, List<ServiceError> Warnings) Partition(
+        IEnumerable<ValidationFailure> failures)
+    {
+        var errors = new List<ServiceError>();
+        var warnings = new List<ServiceError>();
+
+        foreach (var failure in failures)
+        {
+            var serviceError = ToServiceError(failure);
+
+            if (serviceError.Severity >= ErrorSeverity.Error)
+            {
+                errors.Add(serviceError);
+            }
+            else
+            {
+                warnings.Add(serviceError);
+            }
+        }
+
+        return (errors, warnings);
+    }
+
+    /// <summary>
     /// Maps validation Severity to our ErrorSeverity enum
     /// </summary>
     private static ErrorSeverity MapSeverity(FluentValidation.Severity severity)
@@ -48,4 +81,3 @@ public static class ValidationErrorConverter
         };
     }
 }
-

@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Wsdc.Submissions\Wsdc.Submissions.csproj" />
     <ProjectReference Include="..\Wsdc.Submissions.Models\Wsdc.Submissions.Models.csproj" />
+    <ProjectReference Include="..\Wsdc.Submissions.Repositories\Wsdc.Submissions.Repositories.csproj" />
   </ItemGroup>
 
   <ItemGroup>
