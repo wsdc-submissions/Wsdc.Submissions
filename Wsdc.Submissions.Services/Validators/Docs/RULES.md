@@ -55,34 +55,38 @@ The table below lists every piece of information an event must provide and the f
 | Participant | WsdcId | string(6) | Numeric `^[0-9]{1,6}$` | Optional| The dancer's WSDC number, when they have one. |
 | Participant | Type | string | One of (`ParticipantType`): `Leader`, `Follower` | Yes | The dancer's role in the partnership. Allowed values: Leader (1), Follower (2). |
 | Participant | Name | string(100) | Unicode letters allowed `^[\p{L}\p{M} .'\-]+$` | Yes | Full name of the dancer. |
-| Judge | WsdcId | string(6) | Numeric `^[0-9]{1,6}$` | Optional| The judge's WSDC number, when they have one. |
-| Judge | Name | string(100) | Unicode letters allowed `^[\p{L}\p{M} .'\-]+$` | Yes | Full name of the judge. |
-| Judge | Type | string | One of (`JudgeType`): `Judge`, `ChiefJudge`, `RawScoreJudge` | Yes | The judging role. Allowed values: Judge (1), ChiefJudge (2), RawScoreJudge (3). |
-| Judge | Score | string(20) | Decimal XX.X or Integer value `^[A-Za-z0-9 .\-]+$` | Yes | The score or placement the judge awarded the competitor. |
-| Judge | Violation | string(255) | Free text | Optional | Any rule violation the judge noted against the competitor (e.g. lift or timing infractions). Reporting purposes only. |
-| Judge | CorrelationId | string(50) | Format `^[\x20-\x7E\xA0-\xFF]+$` | Optional | A way to correlate staff and judge entries. Ideally a scoring system generated UUID/GUID to disambiguate the case where you have two different staff or juges that have the same name but no wsdc identifier. |
+| ScoringEntry | JudgeWsdcId | string(6) | Numeric `^[0-9]{1,6}$` | Optional| The judge's WSDC number, when they have one. |
+| ScoringEntry | JudgeName | string(100) | Unicode letters allowed `^[\p{L}\p{M} .'\-]+$` | Yes | Full name of the judge. |
+| ScoringEntry | JudgeType | string | One of (`JudgeType`): `Judge`, `ChiefJudge`, `RawScoreJudge` | Yes | The judging type. Allowed values: Judge (1), ChiefJudge (2), RawScoreJudge (3). |
+| ScoringEntry | Score | string(20) | Decimal XX.X or Integer value `^[A-Za-z0-9 .\-]+$` | Yes | The score or placement the judge awarded to the competitor. |
+| ScoringEntry | Violation | string(255) | Free text | Optional | Any rule violation the judge noted against the competitor (e.g. lift or timing infractions). Reporting purposes only. |
+| ScoringEntry | CorrelationId | string(50) | Format `^[\x20-\x7E\xA0-\xFF]+$` | Optional | A way to correlate staff and judge entries. Ideally a scoring system generated UUID/GUID to disambiguate the case where you have two different staff or juges that have the same name but no wsdc identifier. |
 
 ### API Model Validation Rules
 
 These checks are applied at the moment results are submitted. A submission must pass all of them before it is accepted, which keeps the data complete and consistent.
 
 - Event start and end dates must not overlap.
-- Submitted event details must match the existing entry.
-    - Should this be a gate on submission since the caller will be providing an event id + date?
-    - Should event and venue address info be the responsibility of the scoring system?
 - WSDC number is **not required** when the division is an age division or a skill level lower than Intermediate.
-- An **Event** must have **1 or more** Staff (`1..*`).
+    - WSDC number is required for skill level divisions starting at intermediate through Champion
+- Submitted event details must match the existing entry.
+    - If sumbmission does not match the wsdc infomation then a flag should be raised for further investigation    
+- An **Event** must include **3 or more** Staff (`3..*`).
+    - Must include one of each type
+        - Director
+        - ChiefJudge
+        - Scorer
 - An **Event** must have **between 2 and 9** Divisions (`2..9`).
     - Minimum number of points divisions is 2
 - A **Division** must have **between 1 and 4** Rounds (`1..4`).
-- A **Round** must have **1 or more** Competitors (`5..*`).
+- A **Round** must have **10 or more** Competitors (`10..*`).
     - Final rounds must have a minimum of 5 competitors
     - Prelim rounds must have a minimum of 5 competitors in either role, leaders or followers
 - A **Competitor** must have **1 or 2** Participants (`1..2`).
     - For preliminary rounds (prelim, quarter, semi) each competitor must have only 1 participant with the role leader or follower
     - For final rounds each competitor must have exactly 2 participants, 1 leader and 1 follwer
     - For preliminary rounds  (prelim, quarter, semi)  the number of alternates must be between 1 and 3 per role.
-- A **Competitor** constraints:
+- A **Judges** constraints:
     - Judges (`4..*`)
     - Chief Judges (`1`)
         - If no Raws Score Judge is being used
@@ -94,22 +98,67 @@ These checks are applied at the moment results are submitted. A submission must 
     - **Competitor Rank**
         - For prelims (prelim, quarter, semi) or finals (final) each competitor must have a unique rank or ordinal.
             - Positive integer ≥ 1 ^[1-9][0-9]*$
-- A **Judge Score** constraints: 
+- Number of prelim rounds required - Tier - chart 6
+    - Registry Events may waive a competition round if the maximum number of competitors in any single role (Leaders or Followers) is 10% or less of the previous Tier’s maximum number of competitors in any single role. For example, a Tier 4 contest with 43 Followers (and fewer than 39 Leaders) could run prelims and finals only. This provides stability for contest planning.
+    - Prelims
+        - 5-10 competitors (5-10 leaders and 5-10 followers)
+            - if leader = follower count
+               - Prelim is prohibited
+               - Quarters is prohibited
+               - Semis is prohibited
+               - Final is required 
+            - if leader != follower count
+               - Final is required
+               - Prelim is optional
+               - Quarters is prohibited
+               - Semis is prohibited
+        - 11-19 competitors (11-19 leaders and 11-19 followers)
+            - Prelim is optional
+            - Final is required
+            - Quarters is prohibited
+            - Semis is prohibited
+        - 20-39 competitors (20-39 leaders and 20-39 followers)
+            - Prelim is required
+            - Semi is optional
+            - Quarters is prohibited
+            - Final is required
+        - 40-79 competitors (40-79 leaders and 40-79 followers)
+            - Prelim is required
+            - Quarters is optional
+            - Semis is required
+            - Final is required
+        - 80-129 competitors (80-129 leaders and 80-129 followers)
+            - Prelim is required
+            - Quarters is optional
+            - Semis is required
+            - Final is required
+        - 130+ competitors (130+ leaders and 130+ followers)
+            - Prelim is required
+            - Quarters is optional
+            - Semis is required
+            - Final is required
+        
+
+	- determine if a prelim was required or not and how many prelims
+    - volations here will be flagged but this will not prevent submission of the results
+- **Scoring Entry - Score** constraints: 
     - Prelim type rounds
         -  ^(10|4\.5|4\.3|4\.2|0)$  
     - Final type round
-        - ^[1-9]\d*$   
-- Perform contest results validation.
+        - ^[1-9]\d*$ 
+  
+- Perform contest results validation:
   - Check for duplicate names across participants in the same round
-    - Same participant name more than once in the same round where each participant has no distinct wsdc id and no distict correlation id to disamiguate them.
+    - Same participant name more than once in the same round where each participant has no distinct wsdc id and no distict correlation id to disambiguate them.
         -  If this case if found then we will prevent submission of the results and send back a details error with instructions on how to fix.
+        - Message may ask to add a correlation id to disambiguate the competitors or update the duplicate name
   - Validate scoring algorithms 
-    - Preims
+    - Prelims
         - Apply the wsdc prelim scoring algorithm (yes, no, alt) to the sumbitted reults for each prelim round.  The goal is to validate that the submitted competitor rank matches the calculated competitor rank.
-            - If there is a error here then this will be flagged as a warning to wsdc and will required folloup to rectify.
+            - If there is a error here then this will be flagged as a warning to wsdc and will required follow up to rectify.
     - Finals
         - Apply the wsdc finals scoring algorithm (relative placement) to the sumbitted reults for each final round.  The goal is to validate that the submitted competitor rank matches the calculated competitor rank.
-            - If there is a error here then this will be flagged as a warning to wsdc and will required folloup to rectify.  
+            - If there is a error here then this will be flagged as a warning to wsdc and will required follow up to rectify.  
 
 
 ### Backend Processing
