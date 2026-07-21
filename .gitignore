@@ -24,6 +24,11 @@ bld/
 *.vspscc
 *.vssscc
 
+# Local tool and editor directories are not tracked; allowlist the ones we share
+.*/
+!.github/
+!.vscode/
+
 # Visual Studio Code
 .vscode/*
 !.vscode/settings.json
