@@ -6,7 +6,7 @@
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "build",
-            "program": "${workspaceFolder}/Wsdc.Submissions.Apps.RestAPI/bin/Debug/net8.0/Wsdc.Submissions.Apps.RestAPI.dll",
+            "program": "${workspaceFolder}/Wsdc.Submissions.Apps.RestAPI/bin/Debug/net10.0/Wsdc.Submissions.Apps.RestAPI.dll",
             "args": [],
             "cwd": "${workspaceFolder}/Wsdc.Submissions.Apps.RestAPI",
             "stopAtEntry": false,

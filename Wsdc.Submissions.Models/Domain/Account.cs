@@ -6,9 +6,9 @@ namespace Wsdc.Submissions.Models.Domain;
 public class Account
 {
     /// <summary>
-    /// Unique identifier for the account
+    /// Portal user id (users.id). The portal user is the account.
     /// </summary>
-    public Guid Id { get; set; }
+    public int Id { get; set; }
 
     /// <summary>
     /// Display name of the account holder

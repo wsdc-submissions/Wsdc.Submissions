@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Wsdc.Submissions.Apps.RestAPI.Logging;
 using Wsdc.Submissions.Core;
 
 namespace Wsdc.Submissions.Apps.RestAPI.Middleware;
@@ -29,7 +30,11 @@ public class GlobalExceptionHandlerMiddleware
         catch (Exception ex)
         {
             var errorId = Guid.NewGuid().ToString();
-            _logger.LogError(ex, "Unhandled exception occurred. ErrorId: {ErrorId}, Message: {Message}", errorId, ex.Message);
+            using (RequestSubjectLog.BeginScope(context))
+            {
+                _logger.LogError(ex, "Unhandled exception occurred. ErrorId: {ErrorId}, Message: {Message}", errorId, ex.Message);
+            }
+
             await HandleExceptionAsync(context, errorId);
         }
     }

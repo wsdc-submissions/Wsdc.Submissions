@@ -12,7 +12,7 @@ Represents an account that can authenticate via API key
 
 | Property | Type | Description |
 |----------|------|-------------|
-| Id | `Guid` | Unique identifier for the account |
+| Id | `int` | Portal user id (users.id). The portal user is the account. |
 | Name | `string` | Display name of the account holder |
 | Email | `string` | Email address of the account holder |
 | HashedApiKey | `string` | BCrypt hashed API key for authentication verification |

@@ -1,6 +1,6 @@
 # WSDC Submissions API
 
-.NET 8.0 REST API for validating and submitting WSDC dance competition results.
+.NET 10 REST API for validating and submitting WSDC dance competition results.
 
 ## What This API Does
 
@@ -57,26 +57,25 @@ Before you can contribute to this project, you'll need:
 - [Visual Studio Code](https://code.visualstudio.com/) - Lightweight, cross-platform
 - [Visual Studio Community](https://visualstudio.microsoft.com/vs/community/) - Full-featured IDE
 
-#### 2. .NET SDK 8.0
+#### 2. .NET SDK 10
 
 <details>
 <summary><b>macOS</b></summary>
 
-Download and install the .NET 8 SDK:
-- [.NET 8.0 Downloads](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
-- [Direct download: .NET SDK 8.0.417 for macOS (x64)](https://builds.dotnet.microsoft.com/dotnet/Sdk/8.0.417/dotnet-sdk-8.0.417-osx-x64.pkg)
+Download and install the .NET 10 SDK:
+- [.NET 10 Downloads](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
 
 Verify installation:
 ```bash
-dotnet --version  # Should show 8.0.x
+dotnet --version  # Should show 10.x
 ```
 </details>
 
 <details>
 <summary><b>Windows</b></summary>
 
-Download and install the .NET 8 SDK:
-- [.NET 8.0 Downloads](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
+Download and install the .NET 10 SDK:
+- [.NET 10 Downloads](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
 
 Verify installation:
 ```cmd
@@ -233,14 +232,20 @@ public interface IAccountRepository
 }
 ```
 
-**Account model:** `Id`, `Name`, `Email`, `HashedApiKey` (BCrypt), `ApiKeyHashLookup` (SHA256), `IsActive`
+**Account model:** `Id` (portal `users.id`), `Name`, `Email`, `HashedApiKey` (BCrypt), `ApiKeyHashLookup` (SHA256), `IsActive`
 
-**Current implementation:** `InMemoryAccountRepository` (dev/testing only)
+**Current implementation:** `MySqlAccountRepository` reads `wsdc.users` on the admin UI MySQL database when `ConnectionStrings:Wsdc` is set.
+The admin UI writes the bcrypt hash and the SHA-256 lookup. This service only reads them.
 
-**To integrate:** Create your implementation and register in `Program.cs`:
-```csharp
-builder.Services.AddScoped<IAccountRepository, YourDatabaseAccountRepository>();
+Set the connection string in the environment, or in gitignored `appsettings.Development.json`.
+Do not commit a password.
+Local development uses the same host, port, database, and user as `Wsdc.Backend/.env` (`127.0.0.1:3307`, database `wsdc`).
+
+```bash
+export ConnectionStrings__Wsdc="Server=127.0.0.1;Port=3307;Database=wsdc;User ID=...;Password=...;CharSet=utf8mb4;SslMode=Preferred"
 ```
+
+When that variable is empty, the API uses `InMemoryAccountRepository` and `TEST_API_KEY` so local runs and the unit tests stay unchanged.
 
 ---
 
@@ -327,14 +332,14 @@ In Swagger UI: Click 🔓 Authorize → enter key → Authorize
 
 ## Tech Stack
 
-.NET 8.0 | FluentValidation | NJsonSchema | Serilog | Swashbuckle (OpenAPI) | xUnit | Shouldly
+.NET 10 | FluentValidation | NJsonSchema | Serilog | Swashbuckle (OpenAPI) | xUnit | Shouldly
 
 ---
 
 ## Roadmap
 
 - [ ] Results persistence (update `IWsdcSubmissionsService`)
-- [ ] Account lookup (replace `InMemoryAccountRepository`)
+- [x] Account lookup (`MySqlAccountRepository` when `ConnectionStrings:Wsdc` is set; in-memory otherwise)
 - [ ] WSDC registry lookup (replace `NullWsdcRegistryRepository`) so submitted event details can be
       checked against the sanctioned record, and so tier rules can be sized from registered entries
       rather than from the first submitted round
