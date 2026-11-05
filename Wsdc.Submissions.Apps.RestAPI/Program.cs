@@ -4,8 +4,10 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.OpenApi.Models;
 using Serilog;
 using Swashbuckle.AspNetCore.Filters;
+using Wsdc.Submissions.Apps.RestAPI.Logging;
 using Wsdc.Submissions.Apps.RestAPI.Middleware;
 using Wsdc.Submissions.Apps.RestAPI.Swagger;
+using Microsoft.Extensions.Logging;
 using Wsdc.Submissions.Repositories;
 using Wsdc.Submissions.Repositories.Abstract;
 using Wsdc.Submissions.Services;
@@ -168,10 +170,28 @@ try
     // DEPENDENCY INJECTION - COMPOSITION ROOT
     /////////////////////////////////////////////
 
-    // Register repositories
-    builder.Services.AddSingleton<IAccountRepository, InMemoryAccountRepository>();
+    // Portal users are the account store when a connection string is configured.
+    // Local runs and tests keep the in-memory account when it is not.
+    var wsdcConnectionString = builder.Configuration.GetConnectionString("Wsdc");
+    if (string.IsNullOrWhiteSpace(wsdcConnectionString))
+    {
+        builder.Services.AddSingleton<IAccountRepository, InMemoryAccountRepository>();
+    }
+    else
+    {
+        builder.Services.AddScoped<IAccountRepository>(sp =>
+            new MySqlAccountRepository(
+                wsdcConnectionString,
+                sp.GetRequiredService<ILogger<MySqlAccountRepository>>()));
+    }
+
+    // The WSDC registry of sanctioned events is not yet reachable from this service. The null
+    // implementation reports no records, so event details are never contradicted by data we do
+    // not have. Replace this registration once a real registry source is available.
+    builder.Services.AddSingleton<IWsdcRegistryRepository, NullWsdcRegistryRepository>();
 
     // Register services as scoped
+    builder.Services.AddScoped<IEventRegistryChecker, EventRegistryChecker>();
     builder.Services.AddScoped<ISubmissionResultBuilder, SubmissionResultBuilder>();
     builder.Services.AddScoped<IWsdcSubmissionsService, WsdcSubmissionsService>();
     builder.Services.AddScoped<IWsdcSubmissionsValidationService, WsdcSubmissionsValidationService>();
@@ -201,11 +221,29 @@ try
     // MIDDLEWARE PIPELINE
     /////////////////////////////////////////////
 
-    // Global exception handler (must be first)
-    app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
+    // Request logging wraps the pipeline so the completion event can include the
+    // response body written by the exception handler.
+    app.UseSerilogRequestLogging(options =>
+    {
+        options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+        {
+            var account = RequestSubjectLog.Read(httpContext);
+            if (account is not null)
+            {
+                RequestSubjectLog.Apply(diagnosticContext, account);
+            }
 
-    // Serilog request logging
-    app.UseSerilogRequestLogging();
+            if (httpContext.Items[SubmissionResponseLoggingMiddleware.ResponseBodyItemKey] is string responseBody)
+            {
+                diagnosticContext.Set(SubmissionResponseLoggingMiddleware.ResponseBodyItemKey, responseBody);
+            }
+        };
+    });
+
+    app.UseMiddleware<SubmissionResponseLoggingMiddleware>();
+
+    // Handles exceptions from the pipeline and writes the 500 body into the capture buffer.
+    app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
 
     // Swagger
     app.UseSwagger();
@@ -274,7 +312,11 @@ try
 
     app.Run();
 }
-catch (Exception ex)
+// HostAbortedException and the host factory's internal StopTheHostException are how the
+// generic host and WebApplicationFactory unwind the entry point on purpose. Swallowing them
+// here would hang integration tests, so let them propagate.
+catch (Exception ex) when (ex is not HostAbortedException
+                           && ex.GetType().Name != "StopTheHostException")
 {
     Log.Fatal(ex, "Application terminated unexpectedly");
 }
@@ -282,3 +324,8 @@ finally
 {
     Log.CloseAndFlush();
 }
+
+/// <summary>
+/// Exposed so integration tests can host the API with WebApplicationFactory.
+/// </summary>
+public partial class Program;

@@ -8,56 +8,60 @@ namespace Wsdc.Submissions.Services.Validators;
 /// <summary>
 /// Validator for Participant DTO
 /// </summary>
+/// <remarks>
+/// Whether a WSDC ID is <em>required</em> depends on the division the participant is competing
+/// in, so that rule lives in <see cref="DivisionValidator"/> where the division type is known.
+/// </remarks>
 public class ParticipantValidator : AbstractValidator<Participant>
 {
     public ParticipantValidator()
     {
-        // PARTICIPANT ID VALIDATION
-        RuleFor(x => x.WsdcId)
-            .NotNull()
-            .WithMessage("Participant ID is required")
-            .WithErrorCode("PARTICIPANT_ID_REQUIRED");
+        // WSDC ID (optional here; see remarks)
+        When(x => !string.IsNullOrEmpty(x.WsdcId), () =>
+        {
+            RuleFor(x => x.WsdcId)
+                .Must(id => ValidationPatterns.WsdcId().IsMatch(id))
+                .WithMessage($"Participant WSDC ID must be 1 to {ValidationConstants.MaxWsdcIdLength} digits")
+                .WithErrorCode(ValidationErrorCodes.ParticipantIdInvalidFormat);
+        });
 
-        RuleFor(x => x.WsdcId)
-            .MaximumLength(ValidationConstants.MaxIdLength)
-            .WithMessage($"Participant ID must not exceed {ValidationConstants.MaxIdLength} characters")
-            .WithErrorCode("PARTICIPANT_ID_TOO_LONG");
-
-        RuleFor(x => x.WsdcId)
-            .Must(BeValidIdFormat)
-            .WithMessage("Participant ID must be a positive integer or blank")
-            .WithErrorCode("INVALID_PARTICIPANT_ID_FORMAT");
-
-        // PARTICIPANT TYPE VALIDATION
+        // TYPE
         RuleFor(x => x.Type)
-            .IsInEnum()
+            .Must(type => Enum.IsDefined(type) && type != ParticipantType.Undefined)
             .WithMessage("Participant type must be 'Leader' or 'Follower'")
-            .WithErrorCode("INVALID_PARTICIPANT_TYPE");
+            .WithErrorCode(ValidationErrorCodes.ParticipantTypeInvalid);
 
-        // PARTICIPANT NAME VALIDATION
+        // NAME
         RuleFor(x => x.Name)
             .NotEmpty()
             .WithMessage("Participant name is required")
-            .WithErrorCode("PARTICIPANT_NAME_REQUIRED");
+            .WithErrorCode(ValidationErrorCodes.ParticipantNameRequired);
 
         RuleFor(x => x.Name)
-            .MinimumLength(1)
-            .WithMessage("Participant name must be at least 1 character")
-            .WithErrorCode("PARTICIPANT_NAME_TOO_SHORT");
+            .MaximumLength(ValidationConstants.MaxPersonNameLength)
+            .WithMessage($"Participant name must not exceed {ValidationConstants.MaxPersonNameLength} characters")
+            .WithErrorCode(ValidationErrorCodes.ParticipantNameTooLong);
 
-        RuleFor(x => x.Name)
-            .MaximumLength(ValidationConstants.MaxNameLength)
-            .WithMessage($"Participant name must not exceed {ValidationConstants.MaxNameLength} characters")
-            .WithErrorCode("PARTICIPANT_NAME_TOO_LONG");
-    }
+        When(x => !string.IsNullOrEmpty(x.Name), () =>
+        {
+            RuleFor(x => x.Name)
+                .Must(name => ValidationPatterns.PersonName().IsMatch(name))
+                .WithMessage("Participant name may contain only letters, spaces, periods, apostrophes and hyphens")
+                .WithErrorCode(ValidationErrorCodes.ParticipantNameInvalidCharacters);
+        });
 
-    /// <summary>
-    /// Validates that participant ID is a positive integer or blank
-    /// </summary>
-    private bool BeValidIdFormat(string id)
-    {
-        if (string.IsNullOrEmpty(id)) return true;
-        return int.TryParse(id, out var intId) && intId > 0;
+        // CORRELATION ID (optional)
+        RuleFor(x => x.CorrelationId)
+            .MaximumLength(ValidationConstants.MaxCorrelationIdLength)
+            .WithMessage($"Participant correlation ID must not exceed {ValidationConstants.MaxCorrelationIdLength} characters")
+            .WithErrorCode(ValidationErrorCodes.ParticipantCorrelationIdTooLong);
+
+        When(x => !string.IsNullOrEmpty(x.CorrelationId), () =>
+        {
+            RuleFor(x => x.CorrelationId)
+                .Must(id => ValidationPatterns.CorrelationId().IsMatch(id!))
+                .WithMessage("Participant correlation ID contains unsupported characters")
+                .WithErrorCode(ValidationErrorCodes.ParticipantCorrelationIdInvalidCharacters);
+        });
     }
 }
-

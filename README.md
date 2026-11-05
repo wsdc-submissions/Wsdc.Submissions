@@ -1,6 +1,6 @@
 # WSDC Submissions API
 
-.NET 8.0 REST API for validating and submitting WSDC dance competition results.
+.NET 10 REST API for validating and submitting WSDC dance competition results.
 
 ## What This API Does
 
@@ -18,27 +18,30 @@ This API:
 ```
 EventResultsRequest
 └── Event
-    ├── id, name, startDate, endDate, timeZone
+    ├── id (event key, [UUID]_[YYYYMM]), eventName, eventStartDate, eventEndDate
     ├── venueName, venueAddress1, venueAddress2, venueCity, venueStateOrProvince, venuePostalCode, venueCountry
-    ├── Staff[]
-    │   ├── wsdcId, name, email, phone
+    ├── Staff[]                                     (must include a Director, ChiefJudge and Scorer)
+    │   ├── wsdcId, name, email, phone, correlationId
     │   └── type (Director, ChiefJudge, ChiefJudgeSecondary, RawScoreJudge, Scorer)
-    ├── DivisionsRegistry[]
-    │   ├── type, typeSecondary
-    │   └── Rounds[]
+    ├── DivisionsRegistry[]                         (2..9, one per skill level or age contest)
+    │   ├── type (Newcomer, Novice, Intermediate, Advanced, AllStar, Champions, Masters, Juniors, Sophisticated)
+    │   └── Rounds[]                                (1..4, ordered, must include Finals)
     │       ├── type (Prelims, Quarters, Semis, Finals)
-    │       ├── scoreCaptureType (Digital | Paper)
-    │       └── Competitors[]
-    │           ├── callback (Yes, No, Alt) — prelims only
-    │           ├── rank
-    │           ├── Participants[]
-    │           │   ├── wsdcId, name
+    │       ├── scoreCaptureType (Paper | Digital)
+    │       └── Competitors[]                       (prelims: one per dancer | finals: one per couple)
+    │           ├── callback (p/P/PROMOTED, y/Y/yes/YES, n/N/no/NO, A1, A2, A3) - prelims only
+    │           ├── rank                            (prelims: unique per role | finals: unique per round)
+    │           ├── Participants[]                  (prelims: 1 | finals: 2, one Leader and one Follower)
+    │           │   ├── wsdcId, name, correlationId
     │           │   └── type (Leader, Follower)
-    │           └── Judges[]
-    │               ├── wsdcId, name, violation
+    │           └── ScoringEntries[]                (4..20, exactly one raw score from the ChiefJudge or RawScoreJudge)
+    │               ├── judgeWsdcId, judgeName, violation, correlationId
+    │               ├── judgeType (Judge, ChiefJudge, RawScoreJudge)
     │               └── score (prelims: "10", "4.5", "4.3", "4.2", "0" | finals: placement "1", "2", etc.)
     └── DivisionsNonRegistry[]
 ```
+
+The authoritative model is [`model.png`](Wsdc.Submissions.Services/Validators/Docs/model.png); the rules enforced against it are documented in [`RULES.md`](Wsdc.Submissions.Services/Validators/Docs/RULES.md).
 
 ---
 
@@ -51,29 +54,28 @@ Before you can contribute to this project, you'll need:
 #### 1. Development Environment
 
 **Choose an IDE** (pick one based on your preference):
-- [Visual Studio Code](https://code.visualstudio.com/) — Lightweight, cross-platform
-- [Visual Studio Community](https://visualstudio.microsoft.com/vs/community/) — Full-featured IDE
+- [Visual Studio Code](https://code.visualstudio.com/) - Lightweight, cross-platform
+- [Visual Studio Community](https://visualstudio.microsoft.com/vs/community/) - Full-featured IDE
 
-#### 2. .NET SDK 8.0
+#### 2. .NET SDK 10
 
 <details>
 <summary><b>macOS</b></summary>
 
-Download and install the .NET 8 SDK:
-- [.NET 8.0 Downloads](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
-- [Direct download: .NET SDK 8.0.417 for macOS (x64)](https://builds.dotnet.microsoft.com/dotnet/Sdk/8.0.417/dotnet-sdk-8.0.417-osx-x64.pkg)
+Download and install the .NET 10 SDK:
+- [.NET 10 Downloads](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
 
 Verify installation:
 ```bash
-dotnet --version  # Should show 8.0.x
+dotnet --version  # Should show 10.x
 ```
 </details>
 
 <details>
 <summary><b>Windows</b></summary>
 
-Download and install the .NET 8 SDK:
-- [.NET 8.0 Downloads](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
+Download and install the .NET 10 SDK:
+- [.NET 10 Downloads](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
 
 Verify installation:
 ```cmd
@@ -107,10 +109,10 @@ This repository follows a **pull request workflow** with required approvals.
 Create a feature branch from `master` for your changes:
 
 **Branch naming conventions:**
-- `feature/description` — New features
-- `bugfix/description` — Bug fixes
-- `docs/description` — Documentation updates
-- `refactor/description` — Code refactoring
+- `feature/description` - New features
+- `bugfix/description` - Bug fixes
+- `docs/description` - Documentation updates
+- `refactor/description` - Code refactoring
 
 **Example:**
 ```bash
@@ -206,21 +208,21 @@ In Swagger UI: Click 🔓 **Authorize** → Enter the key → Click **Authorize*
 
 ## 🔌 Key Integration Points
 
-### 1. `IWsdcSubmissionsService` — Submission Logic
+### 1. `IWsdcSubmissionsService`: Submission Logic
 This is where you receive the **validated event model** and persist it to the WSDC system:
 
 ```csharp
 public interface IWsdcSubmissionsService
 {
-    Task<ServiceResponse<object>> SubmitEventDataAsync(EventResultsRequest request);
+    Task<ServiceResponse<SubmissionResultResponse>> SubmitEventDataAsync(EventResultsRequest request);
 }
 ```
 
-**Current implementation:** `WsdcSubmissionsService` — Implement your persistence logic here to save validated data to WSDC.
+**Current implementation:** `WsdcSubmissionsService`. Implement your persistence logic here to save validated data to WSDC.
 
 ---
 
-### 2. `IAccountRepository` — Authentication Backend
+### 2. `IAccountRepository`: Authentication Backend
 Implement this interface to connect to your account/user data store:
 
 ```csharp
@@ -230,14 +232,63 @@ public interface IAccountRepository
 }
 ```
 
-**Account model:** `Id`, `Name`, `Email`, `HashedApiKey` (BCrypt), `ApiKeyHashLookup` (SHA256), `IsActive`
+**Account model:** `Id` (portal `users.id`), `Name`, `Email`, `HashedApiKey` (BCrypt), `ApiKeyHashLookup` (SHA256), `IsActive`
 
-**Current implementation:** `InMemoryAccountRepository` (dev/testing only)
+**Current implementation:** `MySqlAccountRepository` reads `wsdc.users` on the admin UI MySQL database when `ConnectionStrings:Wsdc` is set.
+The admin UI writes the bcrypt hash and the SHA-256 lookup. This service only reads them.
+
+Set the connection string in the environment, or in gitignored `appsettings.Development.json`.
+Do not commit a password.
+Local development uses the same host, port, database, and user as `Wsdc.Backend/.env` (`127.0.0.1:3307`, database `wsdc`).
+
+```bash
+export ConnectionStrings__Wsdc="Server=127.0.0.1;Port=3307;Database=wsdc;User ID=...;Password=...;CharSet=utf8mb4;SslMode=Preferred"
+```
+
+When that variable is empty, the API uses `InMemoryAccountRepository` and `TEST_API_KEY` so local runs and the unit tests stay unchanged.
+
+---
+
+### 3. `IWsdcRegistryRepository`: Sanctioned Event Lookup
+Implement this to let the API check submitted event details against the WSDC's own record:
+
+```csharp
+public interface IWsdcRegistryRepository
+{
+    Task<RegisteredEvent?> GetEventAsync(string eventId);
+}
+```
+
+**Current implementation:** `NullWsdcRegistryRepository`, which holds no events. Every lookup misses,
+so the comparison is skipped and no submission is flagged on the basis of data the service does not
+have. Mismatches are reported as warnings rather than errors, because the registry record may be the
+stale side.
 
 **To integrate:** Create your implementation and register in `Program.cs`:
 ```csharp
-builder.Services.AddScoped<IAccountRepository, YourDatabaseAccountRepository>();
+builder.Services.AddSingleton<IWsdcRegistryRepository, YourWsdcRegistryRepository>();
 ```
+
+---
+
+## Running the Tests
+
+```bash
+dotnet test Wsdc.Submissions.UnitTests/Wsdc.Submissions.UnitTests.csproj
+```
+
+Tests tagged `Category=Integration` boot a real web host to check Swagger and OpenAPI generation.
+Hosting a repo on a WSL filesystem from a Windows SDK stalls during startup, so exclude them when
+working that way:
+
+```bash
+dotnet test Wsdc.Submissions.UnitTests/Wsdc.Submissions.UnitTests.csproj --filter "Category!=Integration"
+```
+
+The suite is organised in two styles. `Scenarios/` builds a complete, valid submission and breaks one
+thing, with a `DEFECT` comment marking the change and naming the error code it should produce.
+`Validators/FieldRulesTests` is table-driven, covering the many accepted and rejected values each
+field format allows.
 
 ---
 
@@ -248,9 +299,10 @@ builder.Services.AddScoped<IAccountRepository, YourDatabaseAccountRepository>();
 | `Wsdc.Submissions` | Core types (`ServiceResponse<T>`, `ServiceError`), utilities, converters, extensions |
 | `Wsdc.Submissions.Models` | DTOs, domain models, and enums for event data |
 | `Wsdc.Submissions.Services` | Business logic, validation (FluentValidation), submission services |
-| `Wsdc.Submissions.Repositories` | Data access interfaces & implementations (account management) |
+| `Wsdc.Submissions.Repositories` | Data access interfaces & implementations (account management, WSDC registry lookup) |
 | `Wsdc.Submissions.Apps.RestAPI` | Web API, middleware, Swagger, controllers |
 | `Wsdc.Submissions.Apps.DocBuilder` | Documentation generator tool for POCO models |
+| `Wsdc.Submissions.UnitTests` | Rule scenarios, field-format tests and Swagger/OpenAPI guards |
 
 ## API Endpoints
 
@@ -262,7 +314,11 @@ builder.Services.AddScoped<IAccountRepository, YourDatabaseAccountRepository>();
 
 All endpoints require `Authorization` header (except `/swagger`).
 
-**Response format:** `ServiceResponse<T>` with `data`, `hasErrors`, and `errors[]`
+**Response format:** `ServiceResponse<T>` with `data`, `hasErrors`, `errors[]`, `hasWarnings` and `warnings[]`
+
+`errors[]` blocks the submission and returns `400`. `warnings[]` does not: findings such as Chart 6 tier
+violations are flagged for WSDC follow-up while the submission is still accepted with `200`, so a
+successful response can carry both `data` and `warnings`.
 
 ---
 
@@ -276,12 +332,17 @@ In Swagger UI: Click 🔓 Authorize → enter key → Authorize
 
 ## Tech Stack
 
-.NET 8.0 | FluentValidation | NJsonSchema | Serilog | Swashbuckle (OpenAPI)
+.NET 10 | FluentValidation | NJsonSchema | Serilog | Swashbuckle (OpenAPI) | xUnit | Shouldly
 
 ---
 
 ## Roadmap
 
 - [ ] Results persistence (update `IWsdcSubmissionsService`)
-- [ ] Account lookup (replace `InMemoryAccountRepository`)
+- [x] Account lookup (`MySqlAccountRepository` when `ConnectionStrings:Wsdc` is set; in-memory otherwise)
+- [ ] WSDC registry lookup (replace `NullWsdcRegistryRepository`) so submitted event details can be
+      checked against the sanctioned record, and so tier rules can be sized from registered entries
+      rather than from the first submitted round
+- [ ] Rank verification: apply the prelim callback and finals relative placement algorithms and warn
+      when the calculated order disagrees with the submitted rank
 

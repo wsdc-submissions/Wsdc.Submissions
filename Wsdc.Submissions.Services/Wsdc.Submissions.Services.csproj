@@ -3,16 +3,17 @@
   <ItemGroup>
     <ProjectReference Include="..\Wsdc.Submissions\Wsdc.Submissions.csproj" />
     <ProjectReference Include="..\Wsdc.Submissions.Models\Wsdc.Submissions.Models.csproj" />
+    <ProjectReference Include="..\Wsdc.Submissions.Repositories\Wsdc.Submissions.Repositories.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="FluentValidation" Version="12.1.1" />
     <PackageReference Include="JsonSchema.Net" Version="8.0.3" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.8" />
   </ItemGroup>
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>

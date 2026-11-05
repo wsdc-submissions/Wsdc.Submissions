@@ -53,7 +53,7 @@ public class SubmissionsController : ControllerBase
             return BadRequest(result);
         }
 
-        _logger.LogInformation("Validation successful");
+        _logger.LogInformation("Validation successful with {WarningCount} warnings", result.Warnings.Count);
         return Ok(result);
     }
 
@@ -82,7 +82,7 @@ public class SubmissionsController : ControllerBase
             return BadRequest(result);
         }
 
-        _logger.LogInformation("Submission successful");
+        _logger.LogInformation("Submission successful with {WarningCount} warnings", result.Warnings.Count);
         return Ok(result);
     }
 }

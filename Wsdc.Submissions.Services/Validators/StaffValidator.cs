@@ -12,72 +12,75 @@ public class StaffValidator : AbstractValidator<Staff>
 {
     public StaffValidator()
     {
-        // STAFF ID VALIDATION
-        RuleFor(x => x.WsdcId)
-            .NotNull()
-            .WithMessage("Staff ID is required")
-            .WithErrorCode("STAFF_ID_REQUIRED");
+        // WSDC ID (optional)
+        When(x => !string.IsNullOrEmpty(x.WsdcId), () =>
+        {
+            RuleFor(x => x.WsdcId)
+                .Must(id => ValidationPatterns.WsdcId().IsMatch(id))
+                .WithMessage($"Staff WSDC ID must be 1 to {ValidationConstants.MaxWsdcIdLength} digits")
+                .WithErrorCode(ValidationErrorCodes.StaffIdInvalidFormat);
+        });
 
-        RuleFor(x => x.WsdcId)
-            .MaximumLength(ValidationConstants.MaxIdLength)
-            .WithMessage($"Staff ID must not exceed {ValidationConstants.MaxIdLength} characters")
-            .WithErrorCode("STAFF_ID_TOO_LONG");
-
-        RuleFor(x => x.WsdcId)
-            .Must(BeValidIdFormat)
-            .WithMessage("Staff ID must be a positive integer or blank")
-            .WithErrorCode("INVALID_STAFF_ID_FORMAT");
-
-        // STAFF TYPE VALIDATION
+        // TYPE
         RuleFor(x => x.Type)
-            .Must(BeValidStaffType)
+            .Must(type => Enum.IsDefined(type) && type != StaffType.Undefined)
             .WithMessage(ValidationConstants.InvalidStaffTypeMessage)
-            .WithErrorCode("INVALID_STAFF_TYPE");
+            .WithErrorCode(ValidationErrorCodes.StaffTypeInvalid);
 
-        // STAFF NAME VALIDATION
+        // NAME
         RuleFor(x => x.Name)
             .NotEmpty()
             .WithMessage("Staff name is required")
-            .WithErrorCode("STAFF_NAME_REQUIRED");
+            .WithErrorCode(ValidationErrorCodes.StaffNameRequired);
 
         RuleFor(x => x.Name)
-            .MinimumLength(1)
-            .WithMessage("Staff name must be at least 1 character")
-            .WithErrorCode("STAFF_NAME_TOO_SHORT");
+            .MaximumLength(ValidationConstants.MaxPersonNameLength)
+            .WithMessage($"Staff name must not exceed {ValidationConstants.MaxPersonNameLength} characters")
+            .WithErrorCode(ValidationErrorCodes.StaffNameTooLong);
 
-        RuleFor(x => x.Name)
-            .MaximumLength(ValidationConstants.MaxNameLength)
-            .WithMessage($"Staff name must not exceed {ValidationConstants.MaxNameLength} characters")
-            .WithErrorCode("STAFF_NAME_TOO_LONG");
+        When(x => !string.IsNullOrEmpty(x.Name), () =>
+        {
+            RuleFor(x => x.Name)
+                .Must(name => ValidationPatterns.GeneralText().IsMatch(name))
+                .WithMessage("Staff name contains unsupported characters")
+                .WithErrorCode(ValidationErrorCodes.StaffNameInvalidCharacters);
+        });
 
-        // STAFF EMAIL VALIDATION
+        // EMAIL (optional)
         RuleFor(x => x.Email)
             .MaximumLength(ValidationConstants.MaxEmailLength)
             .WithMessage($"Staff email must not exceed {ValidationConstants.MaxEmailLength} characters")
-            .WithErrorCode("STAFF_EMAIL_TOO_LONG");
+            .WithErrorCode(ValidationErrorCodes.StaffEmailTooLong);
 
-        // STAFF PHONE VALIDATION
-        RuleFor(x => x.Phone)
-            .MaximumLength(ValidationConstants.MaxPhoneLength)
-            .WithMessage($"Staff phone must not exceed {ValidationConstants.MaxPhoneLength} characters")
-            .WithErrorCode("STAFF_PHONE_TOO_LONG");
-    }
+        When(x => !string.IsNullOrEmpty(x.Email), () =>
+        {
+            RuleFor(x => x.Email)
+                .EmailAddress()
+                .WithMessage("Staff email is not a valid email address")
+                .WithErrorCode(ValidationErrorCodes.StaffEmailInvalid);
+        });
 
-    /// <summary>
-    /// Validates that the submitted staff type is defined and not Undefined.
-    /// </summary>
-    private static bool BeValidStaffType(StaffType type)
-    {
-        return Enum.IsDefined(type) && type != StaffType.Undefined;
-    }
+        // PHONE (optional)
+        When(x => !string.IsNullOrEmpty(x.Phone), () =>
+        {
+            RuleFor(x => x.Phone)
+                .Must(phone => ValidationPatterns.Phone().IsMatch(phone))
+                .WithMessage("Staff phone must be 7 to 20 digits, optionally prefixed with '+'")
+                .WithErrorCode(ValidationErrorCodes.StaffPhoneInvalid);
+        });
 
-    /// <summary>
-    /// Validates that staff ID is a positive integer or blank
-    /// </summary>
-    private static bool BeValidIdFormat(string id)
-    {
-        if (string.IsNullOrEmpty(id)) return true;
-        return int.TryParse(id, out var intId) && intId > 0;
+        // CORRELATION ID (optional)
+        RuleFor(x => x.CorrelationId)
+            .MaximumLength(ValidationConstants.MaxCorrelationIdLength)
+            .WithMessage($"Staff correlation ID must not exceed {ValidationConstants.MaxCorrelationIdLength} characters")
+            .WithErrorCode(ValidationErrorCodes.StaffCorrelationIdTooLong);
+
+        When(x => !string.IsNullOrEmpty(x.CorrelationId), () =>
+        {
+            RuleFor(x => x.CorrelationId)
+                .Must(id => ValidationPatterns.CorrelationId().IsMatch(id!))
+                .WithMessage("Staff correlation ID contains unsupported characters")
+                .WithErrorCode(ValidationErrorCodes.StaffCorrelationIdInvalidCharacters);
+        });
     }
 }
-

@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Threading;
+using Wsdc.Submissions.Apps.RestAPI.Logging;
 using Wsdc.Submissions.Core;
 using Wsdc.Submissions.Models.Domain;
 using Wsdc.Submissions.Repositories.Abstract;
@@ -83,11 +84,12 @@ public class ApiKeyAuthenticationMiddleware
 
         context.User = principal;
         Thread.CurrentPrincipal = principal;
-        context.Items["Account"] = account;
+        context.Items[RequestSubjectLog.AccountItemKey] = account;
 
-        _logger.LogDebug("Authenticated request from {AccountName} ({Email})", account.Name, account.Email);
-
-        await _next(context);
+        using (RequestSubjectLog.BeginScope(account))
+        {
+            await _next(context);
+        }
     }
 
     /////////////////////////////////////////////

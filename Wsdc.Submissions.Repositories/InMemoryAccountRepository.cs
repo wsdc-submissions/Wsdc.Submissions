@@ -20,6 +20,7 @@ public class InMemoryAccountRepository : IAccountRepository
     /////////////////////////////////////////////
 
     private const string TestApiKeyEnvVar = "TEST_API_KEY";
+    private const int TestAccountId = 1;
     private const string TestUserName = "Test User";
     private const string TestUserEmail = "testuser@wsdc.com";
 
@@ -82,7 +83,7 @@ public class InMemoryAccountRepository : IAccountRepository
 
         var testAccount = new Account
         {
-            Id = Guid.Parse("00000000-0000-0000-0000-000000000001"),
+            Id = TestAccountId,
             Name = TestUserName,
             Email = TestUserEmail,
             HashedApiKey = hashedApiKey,

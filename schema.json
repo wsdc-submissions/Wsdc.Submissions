@@ -22,25 +22,21 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "Id of the event."
+          "description": "Event key in the format [UUID]_[YYYYMM], where the UUID is issued by the WSDC to the\nevent and YYYYMM is the year and month the results are being submitted."
         },
-        "name": {
+        "eventName": {
           "type": "string",
           "description": "Name of the event."
         },
-        "startDate": {
+        "eventStartDate": {
           "type": "string",
-          "description": "Start date of the event (ISO 8601 format).",
+          "description": "Start date of the event (ISO 8601 date, YYYY-MM-DD).",
           "format": "date-time"
         },
-        "endDate": {
+        "eventEndDate": {
           "type": "string",
-          "description": "End date of the event (ISO 8601 format).",
+          "description": "End date of the event (ISO 8601 date, YYYY-MM-DD).",
           "format": "date-time"
-        },
-        "timeZone": {
-          "type": "string",
-          "description": "The time zone of the event (ISO time zone strings)."
         },
         "venueName": {
           "type": "string",
@@ -68,7 +64,7 @@
         },
         "venueCountry": {
           "type": "string",
-          "description": "ISO 3166 2 letter country code of the venue / hotel where the event takes place."
+          "description": "ISO 3166-1 alpha-2 country code of the venue / hotel where the event takes place."
         },
         "staff": {
           "type": "array",
@@ -100,7 +96,7 @@
       "properties": {
         "wsdcId": {
           "type": "string",
-          "description": "WSDC ID of the staff member (numeric string for valid IDs, \u0027NONE\u0027 for missing IDs, or empty string)"
+          "description": "WSDC ID of the staff member, when they have one. Optional."
         },
         "type": {
           "description": "Type of staff role",
@@ -121,6 +117,13 @@
         "phone": {
           "type": "string",
           "description": "Phone number of the staff member"
+        },
+        "correlationId": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "Correlates staff entries across a submission. Ideally a scoring-system generated\nUUID/GUID, used to disambiguate staff sharing a name who have no WSDC ID."
         }
       }
     },
@@ -143,14 +146,6 @@
       "properties": {
         "type": {
           "description": "Type of the division.",
-          "oneOf": [
-            {
-              "$ref": "#/definitions/divisionType"
-            }
-          ]
-        },
-        "typeSecondary": {
-          "description": "Used to indicate the higher level of a combined division.  Normally set to Undefined by default.\nFor Example, the combined divison AllStar / Advanced should have the Type field set to Advanced (The lower of the two combined divisions) and the TypeSecondary field would be set to AllStar (The higher of the two combined divisions).",
           "oneOf": [
             {
               "$ref": "#/definitions/divisionType"
@@ -228,8 +223,8 @@
       "description": "Method used to capture scores at an event",
       "enum": [
         "Undefined",
-        "Digital",
-        "Paper"
+        "Paper",
+        "Digital"
       ]
     },
     "competitor": {
@@ -237,6 +232,13 @@
       "description": "Represents a competitor (individual or couple) in a round.",
       "additionalProperties": false,
       "properties": {
+        "callback": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "Callback designation for this competitor, used in preliminary rounds.\nPromoted: \"p\", \"P\", \"PROMOTED\", \"y\", \"Y\", \"yes\", \"YES\".\nNot promoted: \"n\", \"N\", \"no\", \"NO\".\nAlternate: \"A1\", \"A2\", \"A3\".\nMust be empty for final rounds."
+        },
         "participants": {
           "type": "array",
           "description": "List of participants (dancers) in this competitor entry.",
@@ -244,27 +246,16 @@
             "$ref": "#/definitions/participant"
           }
         },
-        "callback": {
-          "description": "Callback status for this competitor (used in preliminary rounds, must be null for finals).\nValid values: \u0027Yes\u0027, \u0027No\u0027, \u0027Alt\u0027",
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "$ref": "#/definitions/callbackType"
-            }
-          ]
-        },
-        "judges": {
+        "scoringEntries": {
           "type": "array",
-          "description": "List of judge scores for this competitor.",
+          "description": "List of judge scoring entries for this competitor.",
           "items": {
-            "$ref": "#/definitions/judge"
+            "$ref": "#/definitions/scoringEntry"
           }
         },
         "rank": {
           "type": "integer",
-          "description": "Display order of the competitor on the scoresheet.",
+          "description": "The competitor's final placement/position in the round based on their scores.",
           "format": "int32"
         }
       }
@@ -276,7 +267,7 @@
       "properties": {
         "wsdcId": {
           "type": "string",
-          "description": "WSDC ID of the participant (numeric string for valid IDs, \u0027NONE\u0027 for missing IDs, or empty string)"
+          "description": "WSDC ID of the participant, when they have one. Optional."
         },
         "type": {
           "description": "Role of the participant (Leader or Follower)",
@@ -289,6 +280,13 @@
         "name": {
           "type": "string",
           "description": "Full name of the participant"
+        },
+        "correlationId": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "Correlates participant entries across a submission. Ideally a scoring-system generated\nUUID/GUID, used to disambiguate competitors sharing a name who have no WSDC ID."
         }
       }
     },
@@ -301,41 +299,56 @@
         "Follower"
       ]
     },
-    "callbackType": {
-      "type": "string",
-      "description": "Callback values for preliminary rounds",
-      "enum": [
-        "Undefined",
-        "Yes",
-        "No",
-        "Alt"
-      ]
-    },
-    "judge": {
+    "scoringEntry": {
       "type": "object",
-      "description": "Represents a judge\u0027s score for a competitor",
+      "description": "Represents a single judge's score for a competitor in a round",
       "additionalProperties": false,
       "properties": {
-        "wsdcId": {
+        "judgeWsdcId": {
           "type": "string",
-          "description": "WSDC ID of the judge (numeric string for valid IDs, \u0027NONE\u0027 for missing IDs, or empty string)"
+          "description": "WSDC ID of the judge, when they have one. Optional."
         },
-        "name": {
+        "judgeName": {
           "type": "string",
           "description": "Full name of the judge"
         },
+        "judgeType": {
+          "description": "Judging role of this entry (Judge, ChiefJudge, or RawScoreJudge)",
+          "oneOf": [
+            {
+              "$ref": "#/definitions/judgeType"
+            }
+          ]
+        },
         "score": {
           "type": "string",
-          "description": "Score value - string representing score\nFor non-finals: \u002210\u0022, \u00224.5\u0022, \u00224.3\u0022, \u00224.2\u0022, \u00220\u0022\nFor finals: positive integer as string (e.g., \u00221\u0022, \u00222\u0022, \u00223\u0022)\nValidated by FluentValidation based on round type"
+          "description": "Score value - string representing score\nFor non-finals: \"10\", \"4.5\", \"4.3\", \"4.2\", \"0\"\nFor finals: positive integer as string (e.g., \"1\", \"2\", \"3\")\nValidated by FluentValidation based on round type"
         },
         "violation": {
           "type": [
             "null",
             "string"
           ],
-          "description": "Violation note (typically empty)"
+          "description": "Rule violation noted against the competitor by this judge (e.g. lift or timing\ninfractions). Reporting purposes only."
+        },
+        "correlationId": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "description": "Correlates judge entries across a submission. Ideally a scoring-system generated\nUUID/GUID, used to disambiguate judges sharing a name who have no WSDC ID."
         }
       }
+    },
+    "judgeType": {
+      "type": "string",
+      "description": "Judging role of a scoring entry",
+      "enum": [
+        "Undefined",
+        "Judge",
+        "ChiefJudge",
+        "RawScoreJudge"
+      ]
     }
   }
 }
